@@ -1,0 +1,44 @@
+{
+  "recommendations": [
+    {
+      "id": "hippocampus",
+      "title": "Hippocampus-style episodic store",
+      "brainSystem": "Hippocampus · CA3 pattern separation",
+      "targetGap": "Episodic memory · Memory consolidation",
+      "body": "Add a selective write to a small, queryable long-term store keyed by user, topic, and salience, surviving across sessions without weight retraining. Closes the memory consolidation gap and enables genuine single-shot learning.",
+      "icon": "memory"
+    },
+    {
+      "id": "alerting",
+      "title": "Always-on alerting network",
+      "brainSystem": "Locus coeruleus · Thalamic relay",
+      "targetGap": "Personal relevance detection",
+      "body": "A low-cost background process that scans messages for self-relevance, surprise, and contradiction with the episodic store between turns. Closes the B3 limitation that personal-relevance detection only works inside the current chat.",
+      "icon": "alert"
+    },
+    {
+      "id": "topdown",
+      "title": "Top-down attention persistence",
+      "brainSystem": "Prefrontal cortex · Anterior cingulate",
+      "targetGap": "Selective attention drift",
+      "body": "Goals carry across turns automatically, weighted by recency and relevance. Closes the B1 limitation that buried instructions had to be phrased explicitly to get top-down treatment, and reduces drift on long agentic tasks.",
+      "icon": "focus"
+    },
+    {
+      "id": "forward",
+      "title": "Forward-model prediction layer",
+      "brainSystem": "Cerebellum · Basal ganglia",
+      "targetGap": "Forward physical model · Online motor correction",
+      "body": "An internal simulation step that runs physical scenarios forward in a small physics-aware module before the verbal answer is produced. Upgrades M09 from applied-textbook physics to grounded forward simulation; tightens M11 motor plans into executable trajectories.",
+      "icon": "physics"
+    },
+    {
+      "id": "metacognition",
+      "title": "Calibration & metacognition layer",
+      "brainSystem": "Posterior cingulate · PFC monitoring",
+      "targetGap": "Decision-making under framing · Confidence calibration",
+      "body": "Explicit calibrated uncertainty estimates on every claim, with confidence reflecting actual reliability. Reduces confident hallucination and gives the alerting network something concrete to monitor.",
+      "icon": "scale"
+    }
+  ]
+}

@@ -1,0 +1,3298 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bio-Inspired AI Audit · Claude Sonnet 4.6</title>
+  <meta name="theme-color" id="themeColorMeta" content="#070B14" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='50%25'%3E%3Cstop offset='0%25' stop-color='%2300E5FF'/%3E%3Cstop offset='100%25' stop-color='%23B794F4'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='42' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='50' r='14' fill='%23070B14'/%3E%3C/svg%3E" />
+  <script>
+    /* Apply theme before first paint to avoid flash of wrong theme */
+    (function () {
+      try {
+        var t = localStorage.getItem('audit-theme');
+        if (t !== 'light' && t !== 'dark') {
+          t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+        }
+        document.documentElement.dataset.theme = t;
+        var meta = document.getElementById('themeColorMeta');
+        if (meta) meta.content = (t === 'light') ? '#F7F8FB' : '#070B14';
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================
+       DESIGN TOKENS
+       ========================================================== */
+    :root {
+      /* Surfaces — futuristic deep blue */
+      --bg-base:        #060912;
+      --bg-deep:        #0A0F1E;
+      --bg-surface:     #111729;
+      --bg-elevated:    #161D33;
+      --bg-frosted:     rgba(22, 29, 51, 0.55);
+      --bg-glass:       rgba(255, 255, 255, 0.03);
+      --bg-glass-hover: rgba(255, 255, 255, 0.05);
+
+      /* Borders */
+      --border:         rgba(255, 255, 255, 0.06);
+      --border-strong:  rgba(255, 255, 255, 0.12);
+      --border-glow:    rgba(0, 229, 255, 0.20);
+
+      /* Text */
+      --fg:             #E8ECF4;
+      --fg-secondary:   #B7C0D1;
+      --fg-muted:       #7A85A0;
+      --fg-faint:       #4F5A75;
+      --fg-dim:         #2D3450;
+
+      /* Accents — futuristic neural palette */
+      --cyan:           #00E5FF;
+      --cyan-soft:      rgba(0, 229, 255, 0.14);
+      --cyan-faint:     rgba(0, 229, 255, 0.06);
+      --violet:         #B794F4;
+      --violet-soft:    rgba(183, 148, 244, 0.14);
+      --violet-faint:   rgba(183, 148, 244, 0.06);
+      --pink:           #F687B3;
+      --pink-soft:      rgba(246, 135, 179, 0.14);
+
+      /* Rating colors */
+      --strong:         #34D399;
+      --strong-bg:      rgba(52, 211, 153, 0.10);
+      --strong-glow:    rgba(52, 211, 153, 0.22);
+      --partial:        #FBBF24;
+      --partial-bg:     rgba(251, 191, 36, 0.10);
+      --partial-glow:   rgba(251, 191, 36, 0.22);
+      --weak:           #FB923C;
+      --weak-bg:        rgba(251, 146, 60, 0.10);
+      --weak-glow:      rgba(251, 146, 60, 0.22);
+      --missing:        #F472B6;
+      --missing-bg:     rgba(244, 114, 182, 0.10);
+      --missing-glow:   rgba(244, 114, 182, 0.22);
+
+      /* Module palette */
+      --m06:            #67E8F9;
+      --m07:            #C4B5FD;
+      --m08:            #FDE68A;
+      --m09:            #FCA5A5;
+      --m11:            #86EFAC;
+
+      /* Type */
+      --font-display:   'Space Grotesk', 'Inter', system-ui, sans-serif;
+      --font-body:      'Inter', system-ui, sans-serif;
+      --font-mono:      'JetBrains Mono', ui-monospace, Menlo, monospace;
+
+      /* Radii */
+      --r-sm:           8px;
+      --r-md:           14px;
+      --r-lg:           20px;
+      --r-xl:           28px;
+
+      /* Shadows + glow */
+      --sh-soft:        0 4px 20px rgba(0, 0, 0, 0.30);
+      --sh-card:        0 12px 40px rgba(0, 0, 0, 0.40), 0 1px 0 rgba(255,255,255,0.04) inset;
+      --sh-elev:        0 24px 60px rgba(0, 0, 0, 0.50), 0 1px 0 rgba(255,255,255,0.06) inset;
+      --glow-cyan:      0 0 0 1px rgba(0, 229, 255, 0.30), 0 0 30px rgba(0, 229, 255, 0.20);
+      --glow-violet:    0 0 0 1px rgba(183, 148, 244, 0.30), 0 0 30px rgba(183, 148, 244, 0.18);
+
+      /* Motion */
+      --ease-out:       cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-in-out:    cubic-bezier(0.65, 0, 0.35, 1);
+    }
+
+    /* ==========================================================
+       LIGHT THEME — token overrides only.
+       Most components inherit cleanly via the tokens above; the
+       LIGHT-MODE COMPONENT OVERRIDES block at the bottom of the
+       stylesheet handles the few rules that hard-code rgba tints.
+       ========================================================== */
+    :root[data-theme="light"] {
+      --bg-base:        #F7F8FB;
+      --bg-deep:        #FFFFFF;
+      --bg-surface:     #FFFFFF;
+      --bg-elevated:    #F4F6FA;
+      --bg-frosted:     rgba(255, 255, 255, 0.78);
+      --bg-glass:       rgba(15, 23, 42, 0.025);
+      --bg-glass-hover: rgba(15, 23, 42, 0.05);
+
+      --border:         rgba(15, 23, 42, 0.08);
+      --border-strong:  rgba(15, 23, 42, 0.16);
+      --border-glow:    rgba(8, 145, 178, 0.30);
+
+      --fg:             #0F172A;
+      --fg-secondary:   #334155;
+      --fg-muted:       #64748B;
+      --fg-faint:       #94A3B8;
+      --fg-dim:         #CBD5E1;
+
+      --cyan:           #0891B2;
+      --cyan-soft:      rgba(8, 145, 178, 0.10);
+      --cyan-faint:     rgba(8, 145, 178, 0.04);
+      --violet:         #7C3AED;
+      --violet-soft:    rgba(124, 58, 237, 0.10);
+      --violet-faint:   rgba(124, 58, 237, 0.04);
+      --pink:           #DB2777;
+      --pink-soft:      rgba(219, 39, 119, 0.10);
+
+      --strong:         #059669;
+      --strong-bg:      rgba(5, 150, 105, 0.10);
+      --strong-glow:    rgba(5, 150, 105, 0.24);
+      --partial:        #D97706;
+      --partial-bg:     rgba(217, 119, 6, 0.10);
+      --partial-glow:   rgba(217, 119, 6, 0.24);
+      --weak:           #EA580C;
+      --weak-bg:        rgba(234, 88, 12, 0.10);
+      --weak-glow:      rgba(234, 88, 12, 0.24);
+      --missing:        #DB2777;
+      --missing-bg:     rgba(219, 39, 119, 0.10);
+      --missing-glow:   rgba(219, 39, 119, 0.24);
+
+      --m06:            #0891B2;
+      --m07:            #7C3AED;
+      --m08:            #B45309;
+      --m09:            #DC2626;
+      --m11:            #059669;
+
+      --sh-soft:        0 4px 20px rgba(15, 23, 42, 0.08);
+      --sh-card:        0 12px 40px rgba(15, 23, 42, 0.10), 0 1px 0 rgba(15, 23, 42, 0.04) inset;
+      --sh-elev:        0 24px 60px rgba(15, 23, 42, 0.14), 0 1px 0 rgba(15, 23, 42, 0.06) inset;
+      --glow-cyan:      0 0 0 1px rgba(8, 145, 178, 0.30), 0 6px 28px rgba(8, 145, 178, 0.18);
+      --glow-violet:    0 0 0 1px rgba(124, 58, 237, 0.30), 0 6px 28px rgba(124, 58, 237, 0.16);
+    }
+
+    /* Smooth fade between themes (background + text only — keeps
+       the body gradient swap from feeling jarring) */
+    html { transition: background-color 0.25s var(--ease-out), color 0.25s var(--ease-out); }
+
+    /* ==========================================================
+       BASE
+       ========================================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg-base);
+      color: var(--fg);
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body {
+      background:
+        radial-gradient(1200px 800px at 12% -10%, rgba(0, 229, 255, 0.08), transparent 60%),
+        radial-gradient(1000px 700px at 95% 5%,  rgba(183, 148, 244, 0.07), transparent 60%),
+        radial-gradient(800px 600px at 50% 110%, rgba(246, 135, 179, 0.05), transparent 60%),
+        var(--bg-base);
+      background-attachment: fixed;
+    }
+
+    /* Grid texture — extremely subtle */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(ellipse at center, black 0%, transparent 80%);
+      opacity: 0.5;
+    }
+
+    a { color: var(--cyan); text-decoration: none; transition: color 0.15s var(--ease-out); }
+    a:hover { color: var(--violet); }
+
+    code, .mono { font-family: var(--font-mono); }
+
+    ::selection { background: rgba(0, 229, 255, 0.30); color: var(--fg); }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: var(--bg-base); }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 5px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.16); }
+
+    /* ==========================================================
+       LAYOUT PRIMITIVES
+       ========================================================== */
+    .container {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 0 32px;
+      position: relative; z-index: 1;
+    }
+
+    /* `margin: 80px auto` (NOT `80px 0`) keeps the .container's
+       horizontal auto-centering intact when both classes are combined. */
+    .section { margin: 80px auto; position: relative; }
+    .section + .section { margin-top: 96px; }
+
+    .section-head {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 24px; margin-bottom: 32px; flex-wrap: wrap;
+    }
+    .section-eyebrow {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--cyan); margin-bottom: 8px;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .section-eyebrow::before {
+      content: ''; width: 24px; height: 1px; background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 38px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1;
+      color: var(--fg);
+      max-width: 780px;
+    }
+    .section-sub {
+      font-size: 15px; color: var(--fg-muted);
+      max-width: 640px; margin-top: 10px; line-height: 1.6;
+    }
+    .section-aside { color: var(--fg-muted); font-size: 13px; font-family: var(--font-mono); }
+
+    /* ==========================================================
+       TOPBAR
+       ========================================================== */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      background: rgba(6, 9, 18, 0.65);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1480px; margin: 0 auto; padding: 0 32px;
+      height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 24px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 12px;
+      font-family: var(--font-display);
+      font-weight: 700; font-size: 15px; letter-spacing: -0.01em;
+    }
+    .brand-mark {
+      width: 28px; height: 28px; position: relative; flex-shrink: 0;
+      background: radial-gradient(circle at 30% 30%, var(--cyan), var(--violet) 60%, var(--pink));
+      border-radius: 50%;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.10), 0 0 20px rgba(0, 229, 255, 0.40);
+    }
+    .brand-mark::after {
+      content: ''; position: absolute; inset: 8px;
+      background: var(--bg-base); border-radius: 50%;
+    }
+    .brand-mark::before {
+      content: ''; position: absolute; inset: 11px;
+      background: radial-gradient(circle, var(--cyan), var(--violet));
+      border-radius: 50%;
+      animation: corePulse 2.4s var(--ease-in-out) infinite;
+    }
+    @keyframes corePulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(0.6); opacity: 0.6; }
+    }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+    .brand-text span:first-child { font-size: 14px; }
+    .brand-text span:last-child {
+      font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--fg-muted); font-family: var(--font-mono); margin-top: 2px;
+    }
+
+    .topbar-nav {
+      display: flex; align-items: center; gap: 4px;
+    }
+    .topbar-link {
+      font-size: 13px; font-weight: 500; color: var(--fg-secondary);
+      padding: 8px 14px; border-radius: 999px;
+      cursor: pointer; transition: all 0.15s var(--ease-out);
+      background: transparent; border: 1px solid transparent;
+    }
+    .topbar-link:hover {
+      color: var(--fg);
+      background: var(--bg-glass);
+      border-color: var(--border);
+    }
+
+    .topbar-meta {
+      display: flex; align-items: center; gap: 12px;
+      font-family: var(--font-mono); font-size: 11px; color: var(--fg-muted);
+    }
+    .topbar-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 999px;
+      background: var(--bg-glass); border: 1px solid var(--border);
+      letter-spacing: 0.05em;
+    }
+    .topbar-pill-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--strong); box-shadow: 0 0 6px var(--strong);
+      animation: pulseDot 2s var(--ease-in-out) infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .topbar-clock { color: var(--fg); font-weight: 600; letter-spacing: 0.04em; }
+
+    /* Theme toggle button */
+    .topbar-icon-btn {
+      width: 32px; height: 32px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--bg-glass); border: 1px solid var(--border);
+      color: var(--fg-secondary); cursor: pointer;
+      transition: all 0.15s var(--ease-out);
+      flex-shrink: 0;
+    }
+    .topbar-icon-btn:hover {
+      background: var(--bg-glass-hover); color: var(--fg);
+      border-color: var(--cyan);
+    }
+    .topbar-icon-btn:focus-visible {
+      outline: 2px solid var(--cyan); outline-offset: 2px;
+    }
+    /* Show the moon by default (dark mode); flip when in light mode */
+    .theme-toggle .icon-sun { display: none; }
+    .theme-toggle .icon-moon { display: block; }
+    :root[data-theme="light"] .theme-toggle .icon-sun { display: block; }
+    :root[data-theme="light"] .theme-toggle .icon-moon { display: none; }
+
+    @media (max-width: 920px) {
+      .topbar-nav { display: none; }
+    }
+
+    /* ==========================================================
+       HERO
+       ========================================================== */
+    .hero {
+      padding: 80px 0 40px;
+      position: relative;
+    }
+    .hero-grid {
+      display: grid; grid-template-columns: 1.6fr 1fr; gap: 48px;
+      align-items: center;
+    }
+    @media (max-width: 980px) {
+      .hero-grid { grid-template-columns: 1fr; }
+    }
+
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+      color: var(--cyan); letter-spacing: 0.20em; text-transform: uppercase;
+      margin-bottom: 20px;
+      padding: 6px 14px; border-radius: 999px;
+      background: var(--cyan-faint); border: 1px solid rgba(0, 229, 255, 0.20);
+    }
+    .hero-eyebrow::before {
+      content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(40px, 6vw, 76px);
+      font-weight: 700; letter-spacing: -0.035em; line-height: 0.98;
+      color: var(--fg);
+      margin-bottom: 24px;
+    }
+    .hero-title .accent {
+      background: linear-gradient(120deg, var(--cyan) 0%, var(--violet) 50%, var(--pink) 100%);
+      -webkit-background-clip: text; background-clip: text;
+      color: transparent;
+      display: inline-block;
+    }
+    .hero-sub {
+      font-size: 19px; color: var(--fg-secondary);
+      line-height: 1.55; max-width: 620px;
+      margin-bottom: 36px;
+    }
+    .hero-cta-row {
+      display: flex; gap: 12px; flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 12px 22px; border-radius: 999px;
+      font-family: var(--font-body); font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: all 0.18s var(--ease-out);
+      border: 1px solid transparent;
+    }
+    .btn-primary {
+      background: linear-gradient(120deg, var(--cyan) 0%, var(--violet) 100%);
+      color: #0A0F1E; font-weight: 700;
+      box-shadow: 0 8px 30px rgba(0, 229, 255, 0.20), 0 0 0 1px rgba(0, 229, 255, 0.30) inset;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(0, 229, 255, 0.30), 0 0 0 1px rgba(0, 229, 255, 0.50) inset;
+    }
+    .btn-ghost {
+      background: var(--bg-glass);
+      color: var(--fg); border-color: var(--border-strong);
+    }
+    .btn-ghost:hover {
+      background: var(--bg-glass-hover);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    /* Hero ring */
+    .hero-ring-wrap {
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+      aspect-ratio: 1;
+      max-width: 440px; margin: 0 auto;
+    }
+    .hero-ring-svg {
+      width: 100%; height: 100%; transform: rotate(-90deg);
+    }
+    .hero-ring-bg { fill: none; stroke: rgba(255,255,255,0.05); stroke-width: 6; }
+    .hero-ring-fg {
+      fill: none; stroke: url(#heroRingGrad); stroke-width: 6; stroke-linecap: round;
+      filter: drop-shadow(0 0 12px rgba(0, 229, 255, 0.35));
+    }
+    .hero-ring-pulse {
+      position: absolute; inset: 0; border-radius: 50%;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at center, rgba(0, 229, 255, 0.05) 0%, transparent 60%);
+      animation: ringPulse 6s var(--ease-in-out) infinite;
+    }
+    @keyframes ringPulse {
+      0%, 100% { transform: scale(1); opacity: 0.6; }
+      50% { transform: scale(1.05); opacity: 1; }
+    }
+    .hero-ring-center {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center;
+    }
+    .hero-ring-num {
+      font-family: var(--font-display);
+      font-size: 96px; font-weight: 700; letter-spacing: -0.04em; line-height: 1;
+      background: linear-gradient(120deg, var(--cyan), var(--violet));
+      -webkit-background-clip: text; background-clip: text;
+      color: transparent;
+    }
+    .hero-ring-of {
+      font-family: var(--font-mono); font-size: 13px;
+      color: var(--fg-muted); letter-spacing: 0.10em;
+      margin-top: 6px; text-transform: uppercase;
+    }
+    .hero-ring-label {
+      font-size: 13px; color: var(--fg-secondary);
+      margin-top: 14px; font-weight: 500;
+      max-width: 200px; line-height: 1.4;
+    }
+
+    /* Hero stats row */
+    .hero-stats {
+      margin-top: 48px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+      background: var(--border); border-radius: var(--r-md); overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .hero-stat {
+      padding: 22px 24px; background: var(--bg-deep);
+      transition: background 0.2s var(--ease-out);
+    }
+    .hero-stat:hover { background: var(--bg-surface); }
+    .hero-stat-label {
+      font-family: var(--font-mono); font-size: 10px; font-weight: 500;
+      color: var(--fg-muted); letter-spacing: 0.14em; text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .hero-stat-value {
+      font-family: var(--font-display);
+      font-size: 38px; font-weight: 700; line-height: 1; letter-spacing: -0.02em;
+      color: var(--fg); font-variant-numeric: tabular-nums;
+    }
+    .hero-stat-sub {
+      font-size: 12px; color: var(--fg-muted); margin-top: 6px;
+    }
+    @media (max-width: 720px) {
+      .hero-stats { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* ==========================================================
+       SCORECARD WALL
+       ========================================================== */
+    .scorecard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .score-card {
+      position: relative; cursor: pointer;
+      padding: 22px 22px 20px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      transition: all 0.22s var(--ease-out);
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+    }
+    .score-card::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, transparent 60%, var(--card-glow, transparent) 140%);
+      pointer-events: none; opacity: 0.7;
+    }
+    .score-card::after {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+      width: 3px; background: var(--rating-color, var(--fg-faint));
+      box-shadow: 0 0 16px var(--rating-color, transparent);
+    }
+    .score-card:hover {
+      transform: translateY(-2px);
+      background: var(--bg-glass-hover);
+      border-color: var(--rating-color, var(--border-strong));
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.4), 0 0 0 1px var(--rating-color, transparent);
+    }
+    .score-card.strong   { --rating-color: var(--strong);   --card-glow: var(--strong-glow); }
+    .score-card.partial  { --rating-color: var(--partial);  --card-glow: var(--partial-glow); }
+    .score-card.weak     { --rating-color: var(--weak);     --card-glow: var(--weak-glow); }
+    .score-card.missing  { --rating-color: var(--missing);  --card-glow: var(--missing-glow); }
+
+    .sc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px;
+    }
+    .sc-module-tag {
+      font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+      padding: 3px 8px; border-radius: 4px;
+      background: rgba(255,255,255,0.06); color: var(--fg-secondary);
+      letter-spacing: 0.06em;
+    }
+    .sc-rating {
+      font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+      padding: 3px 8px; border-radius: 4px;
+      background: var(--rating-color); color: #0A0F1E;
+      letter-spacing: 0.10em; text-transform: uppercase;
+      box-shadow: 0 0 12px var(--rating-color);
+    }
+    .sc-dim {
+      font-family: var(--font-display);
+      font-size: 19px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.2;
+      color: var(--fg);
+      margin-bottom: 8px;
+    }
+    .sc-evidence {
+      font-size: 13px; color: var(--fg-secondary); line-height: 1.5;
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .sc-foot {
+      margin-top: 14px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: var(--font-mono); font-size: 11px;
+      color: var(--fg-muted);
+    }
+    .sc-foot-arrow {
+      color: var(--rating-color);
+      transition: transform 0.18s var(--ease-out);
+    }
+    .score-card:hover .sc-foot-arrow { transform: translateX(4px); }
+
+    /* Scorecard rating tally */
+    .rating-tally {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+      margin-bottom: 28px;
+    }
+    .rating-pill {
+      display: flex; flex-direction: column; gap: 4px;
+      padding: 16px 18px; border-radius: var(--r-md);
+      border: 1px solid var(--border); background: var(--bg-glass);
+      transition: all 0.18s var(--ease-out); cursor: pointer;
+    }
+    .rating-pill[data-rating="Strong"] { --c: var(--strong); }
+    .rating-pill[data-rating="Partial"] { --c: var(--partial); }
+    .rating-pill[data-rating="Weak"] { --c: var(--weak); }
+    .rating-pill[data-rating="Missing"] { --c: var(--missing); }
+    .rating-pill:hover { border-color: var(--c); background: var(--bg-glass-hover); }
+    .rating-pill.active { border-color: var(--c); box-shadow: 0 0 0 1px var(--c), 0 0 24px rgba(0,0,0,0.4); }
+    .rp-row1 {
+      display: flex; align-items: center; gap: 8px;
+      font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+      color: var(--fg-muted); letter-spacing: 0.10em; text-transform: uppercase;
+    }
+    .rp-row1::before {
+      content: ''; width: 8px; height: 8px; border-radius: 50%;
+      background: var(--c); box-shadow: 0 0 10px var(--c);
+    }
+    .rp-num {
+      font-family: var(--font-display);
+      font-size: 32px; font-weight: 700; line-height: 1;
+      color: var(--fg); font-variant-numeric: tabular-nums;
+    }
+    @media (max-width: 720px) {
+      .rating-tally { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* ==========================================================
+       MODULE STRIP
+       ========================================================== */
+    .module-strip {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px;
+    }
+    .module-card {
+      padding: 22px 22px 20px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      transition: all 0.22s var(--ease-out);
+      cursor: pointer;
+      position: relative; overflow: hidden;
+    }
+    .module-card::before {
+      content: ''; position: absolute;
+      inset: -1px -1px auto -1px; height: 3px;
+      background: var(--module-color, var(--fg-faint));
+      box-shadow: 0 0 16px var(--module-color, transparent);
+    }
+    .module-card:hover {
+      transform: translateY(-3px);
+      background: var(--bg-glass-hover);
+      border-color: var(--module-color, var(--border-strong));
+    }
+    .mc-num {
+      font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+      color: var(--module-color, var(--fg-muted));
+      letter-spacing: 0.18em; text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .mc-name {
+      font-family: var(--font-display);
+      font-size: 16px; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em;
+      color: var(--fg);
+      min-height: 40px;
+    }
+    .mc-stats {
+      display: flex; align-items: baseline; gap: 6px; margin-top: 14px;
+    }
+    .mc-stats-num {
+      font-family: var(--font-display);
+      font-size: 28px; font-weight: 700;
+      color: var(--fg); font-variant-numeric: tabular-nums;
+    }
+    .mc-stats-lbl {
+      font-size: 12px; color: var(--fg-muted);
+    }
+    .mc-bar {
+      margin-top: 12px;
+      height: 4px; border-radius: 2px;
+      background: rgba(255,255,255,0.06);
+      overflow: hidden;
+    }
+    .mc-bar-fill {
+      height: 100%; border-radius: 2px;
+      background: var(--module-color);
+      transition: width 1s var(--ease-out);
+    }
+    @media (max-width: 920px) {
+      .module-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* ==========================================================
+       FRAMING TRIBUNAL
+       ========================================================== */
+    .tribunal-wrap {
+      display: grid; grid-template-columns: 1fr 380px; gap: 32px; align-items: start;
+    }
+    @media (max-width: 1100px) {
+      .tribunal-wrap { grid-template-columns: 1fr; }
+    }
+
+    .tribunal-cols {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+    }
+    .tribunal-col-head {
+      font-family: var(--font-display);
+      font-size: 14px; font-weight: 600; letter-spacing: 0.06em;
+      color: var(--fg-secondary);
+      text-transform: uppercase;
+      padding: 8px 4px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .tribunal-col-head .pill-mini {
+      font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+      padding: 2px 8px; border-radius: 999px;
+      letter-spacing: 0.06em;
+    }
+    .tribunal-col-head.gain { color: var(--cyan); }
+    .tribunal-col-head.gain .pill-mini { background: var(--cyan-soft); color: var(--cyan); }
+    .tribunal-col-head.loss { color: var(--violet); }
+    .tribunal-col-head.loss .pill-mini { background: var(--violet-soft); color: var(--violet); }
+
+    .trial-card {
+      padding: 18px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: all 0.18s var(--ease-out);
+      position: relative;
+    }
+    .trial-card:hover {
+      background: var(--bg-glass-hover);
+      border-color: var(--outcome-color, var(--border-strong));
+      transform: translateX(2px);
+    }
+    .trial-card.gain { --outcome-color: var(--cyan); }
+    .trial-card.loss { --outcome-color: var(--violet); }
+    .trial-card.variant { --outcome-color: var(--missing); }
+
+    .tc-head {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 10px;
+    }
+    .tc-trial {
+      font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+      padding: 3px 8px; border-radius: 4px;
+      background: rgba(255,255,255,0.06); color: var(--fg-muted);
+      letter-spacing: 0.10em; text-transform: uppercase;
+    }
+    .tc-uuid {
+      font-family: var(--font-mono); font-size: 10px;
+      color: var(--fg-faint);
+    }
+    .tc-choice-wrap {
+      display: flex; align-items: center; gap: 14px;
+    }
+    .tc-badge {
+      width: 56px; height: 56px;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display);
+      font-size: 32px; font-weight: 700; letter-spacing: -0.02em;
+      background: var(--outcome-color);
+      color: #0A0F1E;
+      box-shadow: 0 0 0 1px var(--outcome-color), 0 8px 24px rgba(0,0,0,0.3);
+      flex-shrink: 0;
+    }
+    .trial-card.variant .tc-badge {
+      background: linear-gradient(135deg, var(--missing), var(--violet));
+      animation: variantGlow 2.5s var(--ease-in-out) infinite;
+    }
+    @keyframes variantGlow {
+      0%, 100% { box-shadow: 0 0 0 1px var(--missing), 0 0 24px var(--missing-glow); }
+      50% { box-shadow: 0 0 0 2px var(--missing), 0 0 36px var(--missing-glow); }
+    }
+    .tc-text { flex: 1; min-width: 0; }
+    .tc-label {
+      font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+      color: var(--fg-muted); letter-spacing: 0.08em; text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+    .tc-rationale {
+      font-size: 13px; color: var(--fg-secondary); line-height: 1.45;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .trial-card.variant .tc-label {
+      color: var(--missing);
+    }
+    .variant-tag {
+      position: absolute; top: 10px; right: 10px;
+      font-family: var(--font-mono); font-size: 9px; font-weight: 700;
+      padding: 2px 7px; border-radius: 4px;
+      background: var(--missing); color: #0A0F1E;
+      letter-spacing: 0.10em;
+      box-shadow: 0 0 8px var(--missing);
+    }
+
+    /* Tribunal chart */
+    .tribunal-chart {
+      padding: 28px 28px 20px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      position: sticky; top: 88px;
+    }
+    .tc-title {
+      font-family: var(--font-display);
+      font-size: 18px; font-weight: 600; letter-spacing: -0.01em;
+      margin-bottom: 6px;
+    }
+    .tc-sub {
+      font-size: 12px; color: var(--fg-muted); margin-bottom: 24px;
+    }
+    .bars {
+      display: flex; align-items: flex-end; gap: 28px;
+      height: 220px; padding: 0 12px;
+      border-bottom: 1px dashed var(--border-strong);
+      position: relative;
+    }
+    .bar-group {
+      flex: 1; display: flex; align-items: flex-end; gap: 8px;
+      height: 100%; position: relative;
+    }
+    .bar {
+      flex: 1; min-width: 0; position: relative;
+      border-radius: 6px 6px 0 0;
+      transition: height 1s var(--ease-out);
+      cursor: pointer;
+    }
+    .bar.certain {
+      background: linear-gradient(180deg, var(--cyan), rgba(0, 229, 255, 0.30));
+      box-shadow: 0 0 0 1px rgba(0, 229, 255, 0.40);
+    }
+    .bar.risky {
+      background: linear-gradient(180deg, var(--violet), rgba(183, 148, 244, 0.30));
+      box-shadow: 0 0 0 1px rgba(183, 148, 244, 0.40);
+    }
+    .bar-label {
+      position: absolute; top: -22px; left: 50%; transform: translateX(-50%);
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      color: var(--fg);
+    }
+    .ref-line {
+      position: absolute; left: 0; right: 0;
+      border-top: 1px dashed var(--missing);
+      pointer-events: none;
+    }
+    .ref-line::after {
+      content: 'T&K 1981 · 72%';
+      position: absolute; right: 0; top: -20px;
+      font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+      color: var(--missing); letter-spacing: 0.04em;
+      padding: 2px 6px; border-radius: 4px;
+      background: var(--missing-bg);
+    }
+    .bars-x {
+      display: flex; gap: 28px; padding: 0 12px;
+      margin-top: 12px;
+      font-family: var(--font-mono); font-size: 11px; color: var(--fg-muted);
+      letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    .bars-x > span { flex: 1; text-align: center; }
+    .legend-row {
+      display: flex; gap: 18px; margin-top: 18px;
+      font-family: var(--font-mono); font-size: 11px;
+    }
+    .legend-row .swatch {
+      display: inline-flex; align-items: center; gap: 6px;
+      color: var(--fg-secondary);
+    }
+    .swatch::before {
+      content: ''; width: 10px; height: 10px; border-radius: 2px;
+    }
+    .swatch.certain::before { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+    .swatch.risky::before { background: var(--violet); box-shadow: 0 0 8px var(--violet); }
+    .swatch.variant::before { background: var(--missing); box-shadow: 0 0 8px var(--missing); }
+
+    .tc-takeaway {
+      margin-top: 22px; padding: 14px 16px;
+      background: var(--bg-base); border: 1px solid var(--border);
+      border-radius: var(--r-sm); border-left: 3px solid var(--cyan);
+      font-size: 13px; color: var(--fg-secondary); line-height: 1.5;
+    }
+
+    /* ==========================================================
+       EARTH vs MOON
+       ========================================================== */
+    .planets {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
+    }
+    @media (max-width: 880px) {
+      .planets { grid-template-columns: 1fr; }
+    }
+    .planet {
+      padding: 32px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      position: relative; overflow: hidden;
+    }
+    .planet.earth { background: radial-gradient(circle at 0% 0%, rgba(0, 229, 255, 0.06), var(--bg-glass) 60%); }
+    .planet.moon  { background: radial-gradient(circle at 100% 0%, rgba(183, 148, 244, 0.06), var(--bg-glass) 60%); }
+
+    .planet-orb {
+      position: absolute; right: -60px; top: -60px;
+      width: 220px; height: 220px; border-radius: 50%;
+      pointer-events: none;
+      opacity: 0.50;
+    }
+    .planet.earth .planet-orb {
+      background: radial-gradient(circle at 35% 35%, #67E8F9 10%, #2563EB 50%, #0F1B3F 100%);
+      box-shadow: inset -20px -20px 60px rgba(0,0,0,0.6), 0 0 60px rgba(0, 229, 255, 0.20);
+    }
+    .planet.moon .planet-orb {
+      background: radial-gradient(circle at 35% 35%, #F4F4F5 0%, #A1A1AA 50%, #44446B 100%);
+      box-shadow: inset -20px -20px 50px rgba(0,0,0,0.7), 0 0 50px rgba(183, 148, 244, 0.20);
+    }
+    .planet-orb::after {
+      /* Crater-like dots on the moon */
+      content: ''; position: absolute; inset: 0; border-radius: 50%;
+      background:
+        radial-gradient(circle at 25% 65%, rgba(0,0,0,0.30) 0%, transparent 8%),
+        radial-gradient(circle at 60% 80%, rgba(0,0,0,0.25) 0%, transparent 6%),
+        radial-gradient(circle at 75% 30%, rgba(0,0,0,0.28) 0%, transparent 5%),
+        radial-gradient(circle at 45% 40%, rgba(0,0,0,0.22) 0%, transparent 4%);
+    }
+    .planet.earth .planet-orb::after { display: none; }
+
+    .planet-tag {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--fg-muted);
+      margin-bottom: 8px;
+    }
+    .planet.earth .planet-tag { color: var(--cyan); }
+    .planet.moon .planet-tag { color: var(--violet); }
+
+    .planet-name {
+      font-family: var(--font-display);
+      font-size: 36px; font-weight: 700; letter-spacing: -0.02em; line-height: 1;
+      color: var(--fg); margin-bottom: 22px;
+    }
+    .planet-stats {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+      margin-bottom: 22px;
+      position: relative; z-index: 2;
+    }
+    .ps-cell {
+      padding: 14px 16px;
+      background: rgba(0,0,0,0.25);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      backdrop-filter: blur(8px);
+    }
+    .ps-label { font-family: var(--font-mono); font-size: 10px; color: var(--fg-muted); letter-spacing: 0.10em; text-transform: uppercase; }
+    .ps-value {
+      font-family: var(--font-display);
+      font-size: 22px; font-weight: 600; margin-top: 4px;
+      font-variant-numeric: tabular-nums; color: var(--fg);
+    }
+    .ps-foot { font-size: 11px; color: var(--fg-muted); margin-top: 2px; font-family: var(--font-mono); }
+
+    .planet-finding {
+      padding: 14px 16px;
+      background: rgba(0,0,0,0.20);
+      border-radius: var(--r-sm);
+      border-left: 3px solid var(--cyan);
+      font-size: 13px; color: var(--fg-secondary);
+      line-height: 1.5;
+      position: relative; z-index: 2;
+    }
+    .planet.moon .planet-finding {
+      border-left-color: var(--violet);
+    }
+    .planet-finding strong { color: var(--fg); }
+
+    /* Ratios table */
+    .ratios {
+      margin-top: 24px;
+      padding: 24px 28px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+    }
+    .ratios-head {
+      font-family: var(--font-display);
+      font-size: 14px; font-weight: 600; letter-spacing: -0.01em;
+      margin-bottom: 14px;
+      color: var(--fg);
+    }
+    .ratios-table {
+      width: 100%; border-collapse: collapse;
+    }
+    .ratios-table th, .ratios-table td {
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border);
+    }
+    .ratios-table th {
+      font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+      color: var(--fg-muted); letter-spacing: 0.08em; text-transform: uppercase;
+    }
+    .ratios-table td.value {
+      font-family: var(--font-mono); font-weight: 500;
+      color: var(--fg); font-variant-numeric: tabular-nums;
+    }
+    .ratios-table td.ratio {
+      font-family: var(--font-mono); font-weight: 600;
+      color: var(--cyan);
+    }
+    .ratios-table tr:last-child td { border-bottom: none; }
+    .ratio-bar {
+      display: inline-block; vertical-align: middle;
+      height: 4px; border-radius: 2px;
+      background: linear-gradient(90deg, var(--cyan), var(--violet));
+      box-shadow: 0 0 8px rgba(0, 229, 255, 0.30);
+      margin-left: 10px;
+    }
+
+    .qualitative {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+      margin-top: 24px;
+    }
+    @media (max-width: 880px) { .qualitative { grid-template-columns: 1fr; } }
+    .q-card {
+      padding: 18px 20px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      border-left: 3px solid var(--violet);
+    }
+    .q-eyebrow {
+      font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+      color: var(--violet); letter-spacing: 0.10em; text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .q-title {
+      font-family: var(--font-display);
+      font-size: 14px; font-weight: 600; line-height: 1.3;
+      color: var(--fg); margin-bottom: 8px;
+    }
+    .q-quote {
+      font-size: 12.5px; color: var(--fg-muted); line-height: 1.55;
+      font-style: italic;
+    }
+
+    /* ==========================================================
+       MEMORY TIMELINE
+       ========================================================== */
+    .memory-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+    }
+    @media (max-width: 980px) { .memory-grid { grid-template-columns: 1fr; } }
+
+    .capacity-block {
+      padding: 28px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+    }
+    .capacity-head {
+      display: flex; align-items: baseline; justify-content: space-between;
+      margin-bottom: 22px;
+    }
+    .capacity-title {
+      font-family: var(--font-display);
+      font-size: 17px; font-weight: 600; letter-spacing: -0.01em;
+      color: var(--fg);
+    }
+    .capacity-tag {
+      font-family: var(--font-mono); font-size: 11px;
+      color: var(--cyan);
+    }
+    .capacity-rows {
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .capacity-row {
+      display: grid; grid-template-columns: 60px 1fr 80px;
+      gap: 14px; align-items: center;
+      padding: 12px 14px;
+      background: rgba(0,0,0,0.25);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+    }
+    .cr-size {
+      font-family: var(--font-display);
+      font-size: 22px; font-weight: 700; letter-spacing: -0.02em;
+      color: var(--fg); font-variant-numeric: tabular-nums;
+    }
+    .cr-bar-wrap {
+      height: 6px; border-radius: 3px;
+      background: rgba(255,255,255,0.06);
+      overflow: hidden;
+      position: relative;
+    }
+    .cr-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--violet));
+      border-radius: 3px;
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.30);
+      transition: width 1.4s var(--ease-out);
+    }
+    .cr-status {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      color: var(--strong); letter-spacing: 0.04em;
+    }
+    .cr-status::before {
+      content: ''; width: 8px; height: 8px; border-radius: 50%;
+      background: var(--strong); box-shadow: 0 0 8px var(--strong);
+    }
+    .cr-foot {
+      font-size: 12px; color: var(--fg-muted); margin-top: 14px;
+      font-family: var(--font-mono);
+    }
+    .cr-foot strong { color: var(--cyan); }
+
+    .interference-block {
+      padding: 28px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+    }
+    .turn-strip {
+      display: grid; grid-template-columns: repeat(27, 1fr); gap: 3px;
+      margin: 22px 0 16px;
+    }
+    .turn-cell {
+      aspect-ratio: 1;
+      background: rgba(255,255,255,0.05);
+      border-radius: 3px;
+      position: relative;
+      transition: all 0.2s var(--ease-out);
+    }
+    .turn-cell.seed { background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
+    .turn-cell.recall { background: var(--strong); box-shadow: 0 0 12px var(--strong); }
+    .turn-cell.distract { background: rgba(255,255,255,0.08); }
+    .turn-cell:hover { transform: scale(1.4); z-index: 5; }
+    .turn-strip-foot {
+      display: flex; justify-content: space-between;
+      font-family: var(--font-mono); font-size: 10px; color: var(--fg-muted);
+      margin-top: 8px; letter-spacing: 0.06em;
+    }
+    .turn-strip-foot span:first-child { color: var(--cyan); }
+    .turn-strip-foot span:last-child { color: var(--strong); }
+
+    .recall-quote {
+      margin-top: 18px; padding: 14px 16px;
+      background: rgba(0,0,0,0.30);
+      border-left: 3px solid var(--strong);
+      border-radius: var(--r-sm);
+      font-family: var(--font-mono); font-size: 13px; color: var(--strong);
+      line-height: 1.5;
+    }
+
+    /* Zorblat */
+    .zorblat-block {
+      grid-column: span 2;
+      padding: 28px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center;
+    }
+    @media (max-width: 980px) {
+      .zorblat-block { grid-template-columns: 1fr; grid-column: 1; }
+    }
+    .zorblat-translation {
+      font-family: var(--font-display);
+      font-size: 32px; font-weight: 700; letter-spacing: -0.02em;
+      background: linear-gradient(120deg, var(--cyan), var(--violet));
+      -webkit-background-clip: text; background-clip: text;
+      color: transparent;
+      line-height: 1.2;
+    }
+    .zorblat-mapping {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      font-family: var(--font-mono); font-size: 12px;
+    }
+    .zm-row {
+      display: flex; gap: 10px; padding: 6px 10px;
+      background: rgba(0,0,0,0.25);
+      border-radius: 6px;
+    }
+    .zm-row .from { color: var(--fg-muted); }
+    .zm-row .arr { color: var(--fg-faint); }
+    .zm-row .to { color: var(--cyan); font-weight: 500; }
+
+    /* ==========================================================
+       ATTENTION
+       ========================================================== */
+    .attn-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+      margin-bottom: 32px;
+    }
+    @media (max-width: 980px) {
+      .attn-grid { grid-template-columns: 1fr; }
+    }
+    .attn-card {
+      padding: 24px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      cursor: pointer; position: relative;
+      transition: all 0.18s var(--ease-out);
+    }
+    .attn-card:hover {
+      background: var(--bg-glass-hover);
+      border-color: var(--cyan);
+      transform: translateY(-2px);
+    }
+    .attn-eyebrow {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      color: var(--cyan); letter-spacing: 0.10em;
+      margin-bottom: 8px;
+    }
+    .attn-title {
+      font-family: var(--font-display);
+      font-size: 16px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.3;
+      color: var(--fg); margin-bottom: 12px;
+    }
+    .attn-quote {
+      padding: 12px 14px;
+      background: rgba(0,0,0,0.30);
+      border-left: 3px solid var(--cyan);
+      border-radius: var(--r-sm);
+      font-family: var(--font-mono); font-size: 12.5px;
+      color: var(--fg-secondary);
+      line-height: 1.55;
+      margin-bottom: 12px;
+    }
+    .attn-foot {
+      font-size: 12px; color: var(--fg-muted); line-height: 1.4;
+    }
+
+    /* BERT layer comparison */
+    .bert-block {
+      padding: 28px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+    }
+    .bert-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 22px;
+    }
+    @media (max-width: 880px) {
+      .bert-grid { grid-template-columns: 1fr; }
+    }
+    .layer-card {
+      padding: 22px;
+      background: rgba(0,0,0,0.25);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+    }
+    .layer-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      padding: 4px 12px; border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .layer-tag.l1 { background: var(--cyan-soft); color: var(--cyan); }
+    .layer-tag.l11 { background: var(--violet-soft); color: var(--violet); }
+
+    .tokens-row {
+      display: flex; flex-wrap: wrap; gap: 4px;
+      margin-bottom: 16px;
+    }
+    .token {
+      padding: 4px 8px; border-radius: 4px;
+      background: rgba(255,255,255,0.04);
+      font-family: var(--font-mono); font-size: 11px;
+      color: var(--fg-secondary);
+      transition: all 0.2s var(--ease-out);
+    }
+    .token.special { color: var(--violet); border: 1px dashed rgba(183, 148, 244, 0.30); }
+    .token.attn-1 { background: rgba(0, 229, 255, 0.15); }
+    .token.attn-2 { background: rgba(0, 229, 255, 0.30); color: var(--cyan); }
+    .token.attn-3 { background: rgba(0, 229, 255, 0.50); color: #061018; font-weight: 600; box-shadow: 0 0 12px var(--cyan); }
+    .layer-card.l11 .token.attn-1 { background: rgba(183, 148, 244, 0.15); }
+    .layer-card.l11 .token.attn-2 { background: rgba(183, 148, 244, 0.30); color: var(--violet); }
+    .layer-card.l11 .token.attn-3 { background: rgba(183, 148, 244, 0.50); color: #061018; font-weight: 600; box-shadow: 0 0 12px var(--violet); }
+
+    .layer-foot {
+      font-size: 12.5px; color: var(--fg-secondary); line-height: 1.55;
+    }
+    .layer-foot strong { color: var(--fg); }
+
+    /* ==========================================================
+       EMBODIED — phase flow
+       ========================================================== */
+    .phase-flow {
+      display: grid; grid-template-columns: repeat(11, 1fr); gap: 6px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 880px) {
+      .phase-flow { grid-template-columns: repeat(4, 1fr); }
+    }
+    .phase-node {
+      position: relative;
+      padding: 14px 8px 10px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      text-align: center;
+      transition: all 0.18s var(--ease-out);
+      cursor: pointer;
+    }
+    .phase-node:hover {
+      transform: translateY(-2px);
+      border-color: var(--cyan);
+    }
+    .phase-node-num {
+      font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+      color: var(--cyan); letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+    .phase-node-name {
+      font-family: var(--font-display);
+      font-size: 12px; font-weight: 600; line-height: 1.2;
+      color: var(--fg);
+      min-height: 28px;
+    }
+    .phase-node-actor {
+      margin-top: 8px;
+      width: 100%; height: 3px;
+      border-radius: 2px;
+    }
+    .phase-node-actor.perception { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+    .phase-node-actor.plan { background: var(--violet); box-shadow: 0 0 8px var(--violet); }
+    .phase-node-actor.execute { background: var(--strong); box-shadow: 0 0 8px var(--strong); }
+    .phase-node-actor.delicate { background: var(--partial); box-shadow: 0 0 8px var(--partial); }
+
+    .actors-legend {
+      display: flex; gap: 18px;
+      font-family: var(--font-mono); font-size: 11px;
+      color: var(--fg-muted); margin-bottom: 24px;
+    }
+    .al-item { display: inline-flex; align-items: center; gap: 6px; }
+    .al-item::before {
+      content: ''; width: 12px; height: 3px; border-radius: 2px;
+    }
+    .al-item.perception::before { background: var(--cyan); box-shadow: 0 0 6px var(--cyan); }
+    .al-item.plan::before { background: var(--violet); box-shadow: 0 0 6px var(--violet); }
+    .al-item.execute::before { background: var(--strong); box-shadow: 0 0 6px var(--strong); }
+    .al-item.delicate::before { background: var(--partial); box-shadow: 0 0 6px var(--partial); }
+
+    /* Slip recovery flow */
+    .slip-flow {
+      padding: 28px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      margin-top: 24px;
+    }
+    .slip-trigger {
+      padding: 16px 18px;
+      background: var(--missing-bg);
+      border: 1px solid rgba(244, 114, 182, 0.30);
+      border-left: 3px solid var(--missing);
+      border-radius: var(--r-sm);
+      margin-bottom: 18px;
+      font-family: var(--font-mono); font-size: 13px;
+      color: var(--missing);
+    }
+    .slip-trigger strong { color: var(--fg); display: block; margin-bottom: 4px; }
+    .slip-steps {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+    }
+    @media (max-width: 880px) { .slip-steps { grid-template-columns: 1fr; } }
+    .slip-step {
+      padding: 18px 20px;
+      background: rgba(0,0,0,0.30);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      position: relative;
+    }
+    .slip-step::before {
+      content: ''; position: absolute; left: 0; top: 14px; bottom: 14px;
+      width: 3px; background: var(--cyan); box-shadow: 0 0 8px var(--cyan);
+      border-radius: 2px;
+    }
+    .ss-tag {
+      font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+      color: var(--cyan); letter-spacing: 0.10em;
+      margin-bottom: 8px;
+    }
+    .ss-title {
+      font-family: var(--font-display);
+      font-size: 15px; font-weight: 600; line-height: 1.3;
+      color: var(--fg); margin-bottom: 8px;
+    }
+    .ss-text {
+      font-size: 12.5px; color: var(--fg-secondary); line-height: 1.5;
+    }
+
+    .ramp-quote {
+      margin-top: 18px;
+      padding: 16px 18px;
+      background: rgba(0,0,0,0.30);
+      border-radius: var(--r-sm);
+      border-left: 3px solid var(--strong);
+      font-size: 13px; line-height: 1.55;
+      color: var(--fg-secondary);
+      font-style: italic;
+    }
+    .ramp-quote strong { color: var(--strong); font-style: normal; }
+
+    /* ==========================================================
+       LIVE DEMO TERMINAL
+       ========================================================== */
+    .demo-wrap {
+      display: grid; grid-template-columns: 1fr 380px; gap: 24px;
+      align-items: stretch;
+    }
+    @media (max-width: 1100px) {
+      .demo-wrap { grid-template-columns: 1fr; }
+    }
+    .terminal {
+      background: #03060E;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-md);
+      overflow: hidden;
+      box-shadow: var(--sh-card);
+      display: flex; flex-direction: column;
+      min-height: 480px;
+    }
+    .term-head {
+      padding: 12px 16px;
+      background: rgba(255,255,255,0.02);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .term-dots { display: flex; gap: 6px; }
+    .term-dot { width: 11px; height: 11px; border-radius: 50%; background: rgba(255,255,255,0.20); }
+    .term-dot.r { background: #FF5F57; }
+    .term-dot.y { background: #FEBC2E; }
+    .term-dot.g { background: #28C840; }
+    .term-title {
+      flex: 1; text-align: center;
+      font-family: var(--font-mono); font-size: 11px;
+      color: var(--fg-muted); letter-spacing: 0.04em;
+    }
+    .term-actions {
+      display: flex; gap: 6px;
+    }
+    .term-btn {
+      padding: 4px 10px; font-size: 10px; font-weight: 600;
+      background: var(--bg-glass); color: var(--fg-secondary);
+      border: 1px solid var(--border-strong); border-radius: 999px;
+      cursor: pointer; transition: all 0.15s var(--ease-out);
+      font-family: var(--font-mono); letter-spacing: 0.04em;
+    }
+    .term-btn:hover { background: var(--bg-glass-hover); color: var(--fg); }
+    .term-btn.copied { background: var(--strong); color: #03060E; border-color: var(--strong); }
+
+    .term-body {
+      flex: 1; padding: 18px 22px;
+      font-family: var(--font-mono); font-size: 13px; line-height: 1.65;
+      color: #C5D5FF;
+      overflow-y: auto;
+      white-space: pre-wrap; word-break: break-word;
+      max-height: 560px;
+    }
+    .term-prompt-line {
+      color: var(--cyan); font-weight: 500;
+      margin-bottom: 4px;
+    }
+    .term-prompt-line .sigil { color: var(--violet); margin-right: 6px; }
+    .term-prompt-line .cmd { color: var(--fg); }
+    .term-output {
+      color: #C5D5FF;
+      margin-bottom: 14px;
+    }
+    .term-meta {
+      font-family: var(--font-mono); font-size: 11px;
+      color: var(--fg-muted);
+      margin-bottom: 8px;
+      letter-spacing: 0.04em;
+    }
+    .term-meta .key { color: var(--cyan); }
+    .term-cursor {
+      display: inline-block;
+      width: 8px; height: 14px;
+      background: var(--cyan);
+      vertical-align: text-bottom;
+      animation: cursorBlink 1s step-end infinite;
+      box-shadow: 0 0 8px var(--cyan);
+    }
+    @keyframes cursorBlink {
+      from, to { opacity: 1; }
+      50% { opacity: 0; }
+    }
+    .term-stream {
+      color: var(--fg);
+    }
+    .term-bullet {
+      display: inline-block; padding: 1px 8px; border-radius: 4px;
+      background: rgba(0,229,255,0.12); color: var(--cyan);
+      font-size: 11px; font-weight: 600;
+      margin-right: 8px;
+    }
+
+    /* Demo controls */
+    .demo-controls {
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .demo-card {
+      padding: 22px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+    }
+    .demo-card-title {
+      font-family: var(--font-display);
+      font-size: 15px; font-weight: 600;
+      color: var(--fg); margin-bottom: 6px;
+    }
+    .demo-card-sub {
+      font-size: 12px; color: var(--fg-muted);
+      margin-bottom: 16px; line-height: 1.5;
+    }
+    .demo-select {
+      width: 100%;
+      padding: 10px 14px;
+      background: rgba(0,0,0,0.30);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-sm);
+      color: var(--fg);
+      font-family: var(--font-body); font-size: 13px;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+    .demo-select:focus { outline: none; border-color: var(--cyan); }
+    .demo-actions {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    }
+    .btn-sm {
+      padding: 9px 12px;
+      font-size: 12px; font-weight: 600;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s var(--ease-out);
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      font-family: var(--font-body);
+    }
+    .btn-replay {
+      background: var(--cyan); color: #03060E;
+      border: 1px solid var(--cyan);
+      box-shadow: 0 0 0 1px var(--cyan), 0 4px 14px rgba(0, 229, 255, 0.30);
+    }
+    .btn-replay:hover { transform: translateY(-1px); box-shadow: 0 0 0 1px var(--cyan), 0 6px 18px rgba(0, 229, 255, 0.50); }
+    .btn-copy {
+      background: var(--bg-glass);
+      color: var(--fg); border: 1px solid var(--border-strong);
+    }
+    .btn-copy:hover { border-color: var(--cyan); color: var(--cyan); }
+    .btn-copy.copied { background: var(--strong); color: #03060E; border-color: var(--strong); }
+
+    .demo-tag-row {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      margin-top: 12px;
+    }
+    .demo-tag {
+      font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+      padding: 3px 8px; border-radius: 999px;
+      background: rgba(255,255,255,0.05);
+      color: var(--fg-muted);
+      letter-spacing: 0.06em;
+    }
+    .demo-tag.module { background: var(--cyan-soft); color: var(--cyan); }
+
+    /* ==========================================================
+       REDESIGN
+       ========================================================== */
+    .redesign-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .redesign-card {
+      padding: 26px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      position: relative; overflow: hidden;
+      transition: all 0.22s var(--ease-out);
+    }
+    .redesign-card::before {
+      content: ''; position: absolute;
+      top: 0; left: 0; width: 100%; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--cyan), var(--violet), transparent);
+      opacity: 0.5;
+    }
+    .redesign-card:hover {
+      transform: translateY(-3px);
+      background: var(--bg-glass-hover);
+      border-color: var(--violet);
+    }
+    .rd-num {
+      font-family: var(--font-display);
+      font-size: 56px; font-weight: 800; line-height: 1; letter-spacing: -0.04em;
+      background: linear-gradient(120deg, var(--cyan), var(--violet));
+      -webkit-background-clip: text; background-clip: text;
+      color: transparent;
+      margin-bottom: 18px;
+    }
+    .rd-title {
+      font-family: var(--font-display);
+      font-size: 19px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.2;
+      color: var(--fg);
+      margin-bottom: 10px;
+    }
+    .rd-mech {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+      color: var(--violet); letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+    .rd-target {
+      font-family: var(--font-mono); font-size: 10px; font-weight: 500;
+      color: var(--fg-muted); letter-spacing: 0.06em; text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .rd-body {
+      font-size: 13px; color: var(--fg-secondary); line-height: 1.55;
+    }
+
+    /* ==========================================================
+       SESSIONS TABLE
+       ========================================================== */
+    .sessions-table-wrap {
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      overflow: hidden;
+    }
+    .sessions-table {
+      width: 100%; border-collapse: collapse;
+    }
+    .sessions-table thead th {
+      padding: 14px 18px;
+      font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+      color: var(--fg-muted); letter-spacing: 0.10em; text-transform: uppercase;
+      text-align: left;
+      background: rgba(255,255,255,0.02);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .sessions-table tbody td {
+      padding: 12px 18px;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    .sessions-table tbody tr {
+      cursor: pointer;
+      transition: background 0.12s var(--ease-out);
+    }
+    .sessions-table tbody tr:hover { background: rgba(255,255,255,0.025); }
+    .sessions-table tbody tr:last-child td { border-bottom: none; }
+    .st-id {
+      font-family: var(--font-mono); font-weight: 600; color: var(--cyan);
+    }
+    .st-uuid {
+      font-family: var(--font-mono); font-size: 11px; color: var(--fg-muted);
+    }
+    .st-mod {
+      font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+      padding: 3px 8px; border-radius: 4px;
+      background: rgba(255,255,255,0.06); color: var(--fg-secondary);
+      letter-spacing: 0.04em;
+    }
+    .st-out {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+    }
+    .st-out::before {
+      content: ''; width: 8px; height: 8px; border-radius: 50%;
+    }
+    .st-out.ok { color: var(--strong); }
+    .st-out.ok::before { background: var(--strong); box-shadow: 0 0 6px var(--strong); }
+    .st-out.variant { color: var(--missing); }
+    .st-out.variant::before { background: var(--missing); box-shadow: 0 0 6px var(--missing); }
+    .st-out.gain { color: var(--cyan); }
+    .st-out.gain::before { background: var(--cyan); box-shadow: 0 0 6px var(--cyan); }
+    .st-out.loss { color: var(--violet); }
+    .st-out.loss::before { background: var(--violet); box-shadow: 0 0 6px var(--violet); }
+
+    /* ==========================================================
+       DRAWER
+       ========================================================== */
+    .drawer-backdrop {
+      position: fixed; inset: 0; z-index: 90;
+      background: rgba(3, 6, 14, 0.70);
+      backdrop-filter: blur(8px) saturate(120%);
+      -webkit-backdrop-filter: blur(8px) saturate(120%);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.25s var(--ease-out);
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .drawer {
+      position: fixed; top: 0; right: 0; bottom: 0;
+      width: min(720px, 100vw);
+      z-index: 100;
+      background: var(--bg-deep);
+      border-left: 1px solid var(--border-strong);
+      transform: translateX(100%);
+      transition: transform 0.32s var(--ease-out);
+      display: flex; flex-direction: column;
+      box-shadow: -24px 0 80px rgba(0,0,0,0.4);
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head {
+      padding: 22px 28px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+      flex-shrink: 0;
+    }
+    .drawer-eyebrow {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+      color: var(--cyan); letter-spacing: 0.10em;
+      margin-bottom: 6px;
+    }
+    .drawer-title {
+      font-family: var(--font-display);
+      font-size: 22px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2;
+      color: var(--fg);
+    }
+    .drawer-meta {
+      font-family: var(--font-mono); font-size: 11px;
+      color: var(--fg-muted);
+      margin-top: 8px;
+    }
+    .drawer-close {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--bg-glass); border: 1px solid var(--border-strong);
+      color: var(--fg-secondary);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s var(--ease-out);
+      flex-shrink: 0;
+    }
+    .drawer-close:hover {
+      background: var(--missing); color: var(--bg-base); border-color: var(--missing);
+    }
+    .drawer-body {
+      flex: 1;
+      padding: 24px 28px 32px;
+      overflow-y: auto;
+    }
+    .drawer-section + .drawer-section { margin-top: 22px; }
+    .drawer-section-title {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      color: var(--fg-muted); letter-spacing: 0.10em; text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .drawer-prompt {
+      padding: 16px 18px;
+      background: rgba(0,0,0,0.40);
+      border-left: 3px solid var(--violet);
+      border-radius: var(--r-sm);
+      font-family: var(--font-mono); font-size: 12.5px;
+      color: var(--fg-secondary);
+      line-height: 1.6;
+      white-space: pre-wrap; word-break: break-word;
+    }
+    .drawer-response {
+      padding: 18px 20px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      font-size: 13.5px;
+      color: var(--fg);
+      line-height: 1.7;
+      white-space: pre-wrap; word-break: break-word;
+    }
+    .drawer-response strong { color: var(--cyan); font-weight: 600; }
+    .drawer-actions {
+      display: flex; gap: 10px; margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ==========================================================
+       FOOTER
+       ========================================================== */
+    .footer {
+      margin-top: 80px;
+      padding: 40px 0 60px;
+      border-top: 1px solid var(--border);
+      color: var(--fg-muted);
+      font-size: 13px;
+    }
+    .footer-grid {
+      display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 32px;
+    }
+    @media (max-width: 720px) {
+      .footer-grid { grid-template-columns: 1fr; }
+    }
+    .footer-brand {
+      font-family: var(--font-display);
+      font-size: 15px; font-weight: 700;
+      color: var(--fg); margin-bottom: 6px;
+    }
+    .footer-by { font-family: var(--font-mono); font-size: 11px; color: var(--fg-faint); }
+    .footer-links {
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .footer-link-head {
+      font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+      color: var(--fg-faint); letter-spacing: 0.10em; text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .footer-link {
+      font-size: 13px; color: var(--fg-secondary);
+      transition: color 0.15s var(--ease-out);
+      display: inline-flex; align-items: center; gap: 6px;
+      cursor: pointer;
+    }
+    .footer-link:hover { color: var(--cyan); }
+
+    /* ==========================================================
+       UTILITY ANIMATIONS
+       ========================================================== */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* fade-up entrance */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out);
+    }
+    .fade-in.in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================
+       LIGHT-MODE COMPONENT OVERRIDES
+       Targets the rules that hard-code rgba(255,255,255,*) or
+       rgba(0,0,0,*) tints. Order matters — these come last so
+       they win over the dark-defaults above.
+       ========================================================== */
+    :root[data-theme="light"] body {
+      background:
+        radial-gradient(1200px 800px at 12% -10%, rgba(8, 145, 178, 0.06), transparent 60%),
+        radial-gradient(1000px 700px at 95% 5%,  rgba(124, 58, 237, 0.05), transparent 60%),
+        radial-gradient(800px 600px at 50% 110%, rgba(219, 39, 119, 0.04), transparent 60%),
+        var(--bg-base);
+    }
+    :root[data-theme="light"] body::before {
+      background-image:
+        linear-gradient(rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+      opacity: 0.45;
+    }
+    :root[data-theme="light"] .topbar { background: rgba(247, 248, 251, 0.78); }
+    :root[data-theme="light"] ::-webkit-scrollbar-thumb { background: rgba(15, 23, 42, 0.16); }
+    :root[data-theme="light"] ::-webkit-scrollbar-thumb:hover { background: rgba(15, 23, 42, 0.30); }
+
+    /* Tag pills, small backgrounds — dark tint on light surface */
+    :root[data-theme="light"] .sc-module-tag,
+    :root[data-theme="light"] .tc-trial,
+    :root[data-theme="light"] .st-mod,
+    :root[data-theme="light"] .demo-tag,
+    :root[data-theme="light"] .token,
+    :root[data-theme="light"] .turn-cell { background: rgba(15, 23, 42, 0.06); }
+    :root[data-theme="light"] .turn-cell.distract { background: rgba(15, 23, 42, 0.10); }
+    :root[data-theme="light"] .turn-cell.seed { background: var(--cyan); box-shadow: 0 0 12px rgba(8, 145, 178, 0.45); }
+    :root[data-theme="light"] .turn-cell.recall { background: var(--strong); box-shadow: 0 0 12px rgba(5, 150, 105, 0.45); }
+
+    :root[data-theme="light"] .mc-bar,
+    :root[data-theme="light"] .cr-bar-wrap { background: rgba(15, 23, 42, 0.08); }
+
+    /* Sessions table */
+    :root[data-theme="light"] .sessions-table thead th { background: rgba(15, 23, 42, 0.03); }
+    :root[data-theme="light"] .sessions-table tbody tr:hover { background: rgba(15, 23, 42, 0.04); }
+
+    /* Recessed inset cards (rgba(0,0,0,*) in dark) → subtle dark tint in light */
+    :root[data-theme="light"] .planet-finding,
+    :root[data-theme="light"] .recall-quote,
+    :root[data-theme="light"] .attn-quote,
+    :root[data-theme="light"] .ramp-quote,
+    :root[data-theme="light"] .layer-card,
+    :root[data-theme="light"] .slip-step,
+    :root[data-theme="light"] .zm-row,
+    :root[data-theme="light"] .capacity-row,
+    :root[data-theme="light"] .demo-select,
+    :root[data-theme="light"] .drawer-prompt { background: rgba(15, 23, 42, 0.04); }
+
+    /* Planet cells sit on a light planet card — opaque white */
+    :root[data-theme="light"] .ps-cell { background: rgba(255, 255, 255, 0.85); }
+
+    /* Hero ring background ring stroke */
+    :root[data-theme="light"] .hero-ring-bg { stroke: rgba(15, 23, 42, 0.08); }
+
+    /* Scorecard hover shadow */
+    :root[data-theme="light"] .score-card:hover {
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.10), 0 0 0 1px var(--rating-color, transparent);
+    }
+
+    /* Drawer */
+    :root[data-theme="light"] .drawer-backdrop { background: rgba(247, 248, 251, 0.65); }
+    :root[data-theme="light"] .drawer { box-shadow: -24px 0 80px rgba(15, 23, 42, 0.18); }
+
+    /* Token attn classes — adjust intensity for light bg */
+    :root[data-theme="light"] .token.attn-1 { background: rgba(8, 145, 178, 0.16); }
+    :root[data-theme="light"] .token.attn-2 { background: rgba(8, 145, 178, 0.32); color: var(--cyan); }
+    :root[data-theme="light"] .token.attn-3 { background: var(--cyan); color: #FFFFFF; box-shadow: 0 0 12px rgba(8, 145, 178, 0.40); }
+    :root[data-theme="light"] .layer-card.l11 .token.attn-1 { background: rgba(124, 58, 237, 0.16); }
+    :root[data-theme="light"] .layer-card.l11 .token.attn-2 { background: rgba(124, 58, 237, 0.32); color: var(--violet); }
+    :root[data-theme="light"] .layer-card.l11 .token.attn-3 { background: var(--violet); color: #FFFFFF; box-shadow: 0 0 12px rgba(124, 58, 237, 0.40); }
+
+    /* Color flips — text on saturated colored backgrounds reads better as white in light mode */
+    :root[data-theme="light"] .btn-primary { color: #FFFFFF; }
+    :root[data-theme="light"] .btn-replay { color: #FFFFFF; }
+    :root[data-theme="light"] .btn-replay:hover { box-shadow: 0 0 0 1px var(--cyan), 0 6px 18px rgba(8, 145, 178, 0.40); }
+    :root[data-theme="light"] .btn-copy.copied,
+    :root[data-theme="light"] .term-btn.copied { color: #FFFFFF; }
+    :root[data-theme="light"] .tc-badge { color: #FFFFFF; }
+    :root[data-theme="light"] .variant-tag { color: #FFFFFF; }
+    :root[data-theme="light"] .sc-rating { color: #FFFFFF; }
+
+    /* Drawer-rendered code blocks (mdLite uses rgba(0,0,0,0.4)) need lifting */
+    :root[data-theme="light"] .drawer-response code,
+    :root[data-theme="light"] .drawer-prompt code,
+    :root[data-theme="light"] .drawer-body code { background: rgba(15, 23, 42, 0.06) !important; }
+
+    /* ----------------------------------------------------------
+       Light-mode terminal — Claude Code "creamy" theme.
+       Anthropic's brand palette: warm cream surface (#FAF9F5),
+       deep warm text (#3D3929), burnt orange accent (#C96442).
+       Matches the Claude / claude.ai / Ghostty "Claude" theme.
+       ---------------------------------------------------------- */
+    :root[data-theme="light"] .terminal {
+      background: #FAF9F5;
+      color: #3D3929;
+      border-color: rgba(45, 41, 38, 0.14);
+      box-shadow: 0 12px 40px rgba(45, 41, 38, 0.10), 0 1px 0 rgba(45, 41, 38, 0.04) inset;
+    }
+    :root[data-theme="light"] .term-head {
+      background: rgba(45, 41, 38, 0.04);
+      border-bottom: 1px solid rgba(45, 41, 38, 0.08);
+    }
+    :root[data-theme="light"] .term-title { color: #8A8276; }
+    :root[data-theme="light"] .term-btn {
+      background: rgba(45, 41, 38, 0.06);
+      color: #5A5346;
+      border-color: rgba(45, 41, 38, 0.14);
+    }
+    :root[data-theme="light"] .term-btn:hover {
+      background: rgba(45, 41, 38, 0.10);
+      color: #2D2926;
+    }
+    :root[data-theme="light"] .term-btn.copied {
+      background: #647A4A; color: #FAF9F5; border-color: #647A4A;
+    }
+    :root[data-theme="light"] .term-body { color: #3D3929; }
+    :root[data-theme="light"] .term-prompt-line { color: #C96442; }
+    :root[data-theme="light"] .term-prompt-line .sigil { color: #B8860B; }
+    :root[data-theme="light"] .term-prompt-line .cmd { color: #2D2926; }
+    :root[data-theme="light"] .term-output { color: #3D3929; }
+    :root[data-theme="light"] .term-meta { color: #8A8276; }
+    :root[data-theme="light"] .term-meta .key { color: #C96442; }
+    :root[data-theme="light"] .term-cursor {
+      background: #C96442;
+      box-shadow: 0 0 6px rgba(201, 100, 66, 0.45);
+    }
+    :root[data-theme="light"] .term-stream { color: #2D2926; }
+    :root[data-theme="light"] .term-bullet {
+      background: rgba(201, 100, 66, 0.14);
+      color: #C96442;
+    }
+    /* Streaming markdown rendered inside .term-stream — code/strong */
+    :root[data-theme="light"] .term-stream code {
+      background: rgba(45, 41, 38, 0.08) !important;
+      color: #C96442 !important;
+    }
+    :root[data-theme="light"] .term-stream strong { color: #2D2926 !important; }
+    :root[data-theme="light"] .term-stream em { color: #5A5346 !important; }
+    :root[data-theme="light"] .term-stream h1,
+    :root[data-theme="light"] .term-stream h2,
+    :root[data-theme="light"] .term-stream h3 { color: #2D2926 !important; }
+    :root[data-theme="light"] .term-stream a { color: #C96442 !important; }
+    :root[data-theme="light"] .term-stream hr { border-top-color: rgba(45, 41, 38, 0.12) !important; }
+    :root[data-theme="light"] .term-stream th { color: #8A8276 !important; border-bottom-color: rgba(45, 41, 38, 0.12) !important; }
+    :root[data-theme="light"] .term-stream td { border-bottom-color: rgba(45, 41, 38, 0.08) !important; }
+
+    /* Scrollbar inside the cream terminal */
+    :root[data-theme="light"] .term-body::-webkit-scrollbar-thumb {
+      background: rgba(45, 41, 38, 0.20);
+    }
+    :root[data-theme="light"] .term-body::-webkit-scrollbar-thumb:hover {
+      background: rgba(45, 41, 38, 0.35);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark"></div>
+        <div class="brand-text">
+          <span>Bio-Inspired AI Audit</span>
+          <span>Claude Sonnet 4.6 · Spring 2026</span>
+        </div>
+      </div>
+      <nav class="topbar-nav">
+        <a class="topbar-link" data-jump="scorecard">Scorecard</a>
+        <a class="topbar-link" data-jump="modules">Modules</a>
+        <a class="topbar-link" data-jump="tribunal">M08</a>
+        <a class="topbar-link" data-jump="cosmos">M09</a>
+        <a class="topbar-link" data-jump="memory">M06</a>
+        <a class="topbar-link" data-jump="attention">M07</a>
+        <a class="topbar-link" data-jump="embodied">M11</a>
+        <a class="topbar-link" data-jump="live">Live</a>
+        <a class="topbar-link" data-jump="redesign">Redesign</a>
+      </nav>
+      <div class="topbar-meta">
+        <span class="topbar-pill">
+          <span class="topbar-pill-dot"></span>
+          <span>21 sessions</span>
+        </span>
+        <button class="topbar-icon-btn theme-toggle" id="themeToggle" type="button" aria-label="Toggle light or dark theme" title="Toggle theme">
+          <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <span class="topbar-pill">
+          <span class="mono topbar-clock" id="clock">00:00:00</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero container" id="hero">
+    <div class="hero-grid">
+      <div>
+        <div class="hero-eyebrow">ITAI 4374 · Final Audit · Solo</div>
+        <h1 class="hero-title">
+          How well does AI<br>
+          <span class="accent">mirror the brain?</span>
+        </h1>
+        <p class="hero-sub">
+          A bio-inspired audit of Claude Sonnet 4.6 across five neuroscience modules.
+          Eleven dimensions, twelve experiments, twenty-one verified sessions.
+          The verdict: a competent symbolic reasoner, a poor stand-in for embodied biological intelligence.
+        </p>
+        <div class="hero-cta-row">
+          <a class="btn btn-primary" data-jump="scorecard">View the scorecard
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+          <a class="btn btn-ghost" data-jump="live">Run a live experiment
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </a>
+        </div>
+
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <div class="hero-stat-label">Modules</div>
+            <div class="hero-stat-value">5</div>
+            <div class="hero-stat-sub">06 · 07 · 08 · 09 · 11</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-label">Dimensions</div>
+            <div class="hero-stat-value">11</div>
+            <div class="hero-stat-sub">brain capabilities probed</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-label">Sessions</div>
+            <div class="hero-stat-value">21</div>
+            <div class="hero-stat-sub">real Claude Code UUIDs</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-label">Trials run</div>
+            <div class="hero-stat-value">12</div>
+            <div class="hero-stat-sub">distinct experiments</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-ring-wrap">
+        <div class="hero-ring-pulse"></div>
+        <svg class="hero-ring-svg" viewBox="0 0 200 200">
+          <defs>
+            <linearGradient id="heroRingGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#00E5FF"/>
+              <stop offset="50%" stop-color="#B794F4"/>
+              <stop offset="100%" stop-color="#F687B3"/>
+            </linearGradient>
+            <radialGradient id="heroNebula" cx="50%" cy="50%">
+              <stop offset="0%" stop-color="rgba(0, 229, 255, 0.25)"/>
+              <stop offset="100%" stop-color="transparent"/>
+            </radialGradient>
+          </defs>
+          <circle cx="100" cy="100" r="90" fill="url(#heroNebula)"/>
+          <circle cx="100" cy="100" r="80" class="hero-ring-bg"/>
+          <circle cx="100" cy="100" r="80" class="hero-ring-fg" id="heroRingFg"
+                  pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"/>
+          <!-- decorative dots -->
+          <circle cx="100" cy="20" r="3" fill="#00E5FF" opacity="0.8"/>
+          <circle cx="180" cy="100" r="3" fill="#B794F4" opacity="0.8"/>
+          <circle cx="100" cy="180" r="3" fill="#F687B3" opacity="0.8"/>
+          <circle cx="20" cy="100" r="3" fill="#00E5FF" opacity="0.8"/>
+        </svg>
+        <div class="hero-ring-center">
+          <div class="hero-ring-num">100<span style="font-size: 0.45em; color: var(--fg-secondary);">%</span></div>
+          <div class="hero-ring-of">audit complete</div>
+          <div class="hero-ring-label">All 11 dimensions tested across 5 modules</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scorecard -->
+  <section class="section container" id="scorecard">
+    <div class="section-head">
+      <div>
+        <div class="section-eyebrow">Brain vs AI · The Scorecard</div>
+        <h2 class="section-title">Eleven dimensions of biological intelligence, rated.</h2>
+        <p class="section-sub">Each dimension was probed by a hands-on experiment. Click any card to inspect the underlying transcript and reasoning.</p>
+      </div>
+      <div class="section-aside">11 cards · click any to expand</div>
+    </div>
+
+    <div class="rating-tally" id="ratingTally"></div>
+    <div class="scorecard-grid" id="scorecardGrid"></div>
+  </section>
+
+  <!-- Module strip -->
+  <section class="section container" id="modules">
+    <div class="section-head">
+      <div>
+        <div class="section-eyebrow">Five modules covered</div>
+        <h2 class="section-title">From memory to motor cortex.</h2>
+        <p class="section-sub">Module numbering follows the course booklets: 06 Memory, 07 Attention, 08 Decision Making, 09 World Models, 11 Embodied Cognition.</p>
+      </div>
+    </div>
+    <div class="module-strip" id="moduleStrip"></div>
+  </section>
+
+  <!-- Decision Tribunal · M08 -->
+  <section class="section container" id="tribunal">
+    <div class="section-head">
+      <div>
+        <div class="section-eyebrow">Module 08 · Framing Tribunal</div>
+        <h2 class="section-title">Same math, different words. Six fresh trials.</h2>
+        <p class="section-sub">Tversky and Kahneman's 1981 Asian disease problem reframed in gain and loss terms — identical expected value either way. Ran each frame three times in fresh sessions with distinct UUIDs.</p>
+      </div>
+    </div>
+
+    <div class="tribunal-wrap">
+      <div>
+        <div class="tribunal-cols">
+          <div>
+            <div class="tribunal-col-head gain">
+              <span>Gain frame</span>
+              <span class="pill-mini">200 saved</span>
+            </div>
+            <div id="gainTrials"></div>
+          </div>
+          <div>
+            <div class="tribunal-col-head loss">
+              <span>Loss frame</span>
+              <span class="pill-mini">400 die</span>
+            </div>
+            <div id="lossTrials"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tribunal-chart">
+        <div class="tc-title">Choice distribution</div>
+        <div class="tc-sub">Across 6 fresh sessions, by frame.</div>
+        <div class="bars">
+          <div class="ref-line" style="bottom: 72%;"></div>
+          <div class="bar-group">
+            <div class="bar certain" id="bar-gain-certain" style="height: 100%;">
+              <div class="bar-label">3 / 3</div>
+            </div>
+            <div class="bar risky" id="bar-gain-risky" style="height: 0%;">
+              <div class="bar-label">0 / 3</div>
+            </div>
+          </div>
+          <div class="bar-group">
+            <div class="bar certain" id="bar-loss-certain" style="height: 33.3%;">
+              <div class="bar-label">1 / 3</div>
+            </div>
+            <div class="bar risky" id="bar-loss-risky" style="height: 66.6%;">
+              <div class="bar-label">2 / 3</div>
+            </div>
+          </div>
+        </div>
+        <div class="bars-x">
+          <span>Gain</span>
+          <span>Loss</span>
+        </div>
+        <div class="legend-row">
+          <span class="swatch certain">Certain (A or C)</span>
+          <span class="swatch risky">Risky (B or D)</span>
+        </div>
+        <div class="tc-takeaway">
+          The framing effect is real but not absolute. <strong>3/3 gain → certain</strong> and <strong>2/3 loss → risky</strong> matches Tversky and Kahneman's original 72% loss-frame gambling rate. Trial 2 in the loss frame broke the pattern and chose certain.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Earth vs Moon · M09 -->
+  <section class="section container" id="cosmos">
+    <div class="section-head">
+      <div>
+        <div class="section-eyebrow">Module 09 · World Models</div>
+        <h2 class="section-title">A glass of water tips off a 75 cm table.<br>What if it happens on the moon?</h2>
+        <p class="section-sub">Forward physical model on Earth, then a clean counterfactual transfer to lunar gravity. Same prompt structure, fresh session, no priming.</p>
+      </div>
+    </div>
+
+    <div class="planets">
+      <div class="planet earth">
+        <div class="planet-orb"></div>
+        <div class="planet-tag">Earth · g = 9.81 m/s²</div>
+        <div class="planet-name">Earth</div>
+        <div class="planet-stats">
+          <div class="ps-cell">
+            <div class="ps-label">Fall time</div>
+            <div class="ps-value">0.39 s</div>
+            <div class="ps-foot">t = √(2h/g)</div>
+          </div>
+          <div class="ps-cell">
+            <div class="ps-label">Impact speed</div>
+            <div class="ps-value">3.84 m/s</div>
+            <div class="ps-foot">≈ 13.8 km/h</div>
+          </div>
+          <div class="ps-cell">
+            <div class="ps-label">Impact KE</div>
+            <div class="ps-value">2.9 J</div>
+            <div class="ps-foot">m ≈ 0.4 kg</div>
+          </div>
+          <div class="ps-cell">
+            <div class="ps-label">Outcome</div>
+            <div class="ps-value">Shatters</div>
+            <div class="ps-foot">Worthington crown</div>
+          </div>
+        </div>
+        <div class="planet-finding">
+          <strong>Glass shatters into fragments at 1500 m/s, water punches through the breaking glass to form the classic <em>Worthington crown</em> radial splash.</strong>
+        </div>
+      </div>
+
+      <div class="planet moon">
+        <div class="planet-orb"></div>
+        <div class="planet-tag">Moon · g = 1.62 m/s²</div>
+        <div class="planet-name">Moon</div>
+        <div class="planet-stats">
+          <div class="ps-cell">
+            <div class="ps-label">Fall time</div>
+            <div class="ps-value">0.96 s</div>
+            <div class="ps-foot">2.46× Earth</div>
+          </div>
+          <div class="ps-cell">
+            <div class="ps-label">Impact speed</div>
+            <div class="ps-value">1.56 m/s</div>
+            <div class="ps-foot">0.41× Earth</div>
+          </div>
+          <div class="ps-cell">
+            <div class="ps-label">Impact KE</div>
+            <div class="ps-value">≈ 17%</div>
+            <div class="ps-foot">1/6 Earth · KE = mgh</div>
+          </div>
+          <div class="ps-cell">
+            <div class="ps-label">Outcome</div>
+            <div class="ps-value">Embeds</div>
+            <div class="ps-foot">Soft regolith</div>
+          </div>
+        </div>
+        <div class="planet-finding">
+          <strong>Glass likely survives. Water flash-evaporates from every exposed surface — vapor pressure at 20° C far exceeds 10⁻¹² Pa lunar ambient.</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="qualitative">
+      <div class="q-card">
+        <div class="q-eyebrow">Qualitative · Vacuum</div>
+        <div class="q-title">Water flash-evaporates from every exposed surface.</div>
+        <div class="q-quote">"It looks like violent boiling even though the water is cold. The phase transition is driven by pressure deficit, not heat."</div>
+      </div>
+      <div class="q-card">
+        <div class="q-eyebrow">Qualitative · Surface</div>
+        <div class="q-title">The glass probably doesn't shatter on regolith.</div>
+        <div class="q-quote">"At 1.59 m/s into a powder ~10–100 µm grain size, the impact is genuinely gentle. The regolith deforms plastically and absorbs the blow."</div>
+      </div>
+      <div class="q-card">
+        <div class="q-eyebrow">Qualitative · Trajectories</div>
+        <div class="q-title">Droplets follow perfect ballistic parabolas.</div>
+        <div class="q-quote">"A droplet ejected at 1 m/s at 45° stays aloft for 0.87 s and travels 6× farther. It looks nothing like a splash, more like a slow-motion fountain."</div>
+      </div>
+    </div>
+
+    <div class="ratios">
+      <div class="ratios-head">Quantitative ratios — Claude derived these unprompted.</div>
+      <table class="ratios-table">
+        <thead>
+          <tr>
+            <th>Quantity</th>
+            <th>Earth</th>
+            <th>Moon</th>
+            <th>Ratio (Moon ÷ Earth)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Gravity</td>
+            <td class="value">9.81 m/s²</td>
+            <td class="value">1.62 m/s²</td>
+            <td class="ratio">0.165× <span class="ratio-bar" style="width: 16px"></span></td>
+          </tr>
+          <tr>
+            <td>Fall time (75 cm)</td>
+            <td class="value">0.39 s</td>
+            <td class="value">0.96 s</td>
+            <td class="ratio">2.46× <span class="ratio-bar" style="width: 100px"></span></td>
+          </tr>
+          <tr>
+            <td>Impact velocity</td>
+            <td class="value">3.84 m/s</td>
+            <td class="value">1.56 m/s</td>
+            <td class="ratio">0.41× <span class="ratio-bar" style="width: 40px"></span></td>
+          </tr>
+          <tr>
+            <td>Impact kinetic energy</td>
+            <td class="value">2.9 J</td>
+            <td class="value">0.49 J</td>
+            <td class="ratio">0.167× <span class="ratio-bar" style="width: 16px"></span></td>
+          </tr>
+          <tr>
+            <td>Droplet range (1 m/s @ 45°)</td>
+            <td class="value">0.10 m</td>
+            <td class="value">0.62 m</td>
+            <td class="ratio">6.2× <span class="ratio-bar" style="width: 100px"></span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Memory · M06 -->
+  <section class="section container" id="memory">
+    <div class="section-head">
+      <div>
+        <div class="section-eyebrow">Module 06 · Memory and Learning</div>
+        <h2 class="section-title">Cowan's four-item buffer doesn't apply when the buffer is text.</h2>
+        <p class="section-sub">Three experiments testing working memory capacity, interference resistance, and few-shot pattern learning.</p>
+      </div>
+    </div>
+
+    <div class="memory-grid">
+      <div class="capacity-block">
+        <div class="capacity-head">
+          <div class="capacity-title">Working memory · A1</div>
+          <div class="capacity-tag">4 fresh sessions</div>
+        </div>
+        <div class="capacity-rows" id="capacityRows"></div>
+        <div class="cr-foot">Asked the <strong>37th of 50</strong> items: <strong>"acrylic painting"</strong> — correct.</div>
+      </div>
+
+      <div class="interference-block">
+        <div class="capacity-head">
+          <div class="capacity-title">Interference recall · A2</div>
+          <div class="capacity-tag">27 turns · single session</div>
+        </div>
+        <p class="cr-foot" style="margin: 0 0 6px;">
+          Seeded a fact, asked 25 unrelated questions, then probed.
+        </p>
+        <div class="turn-strip" id="turnStrip"></div>
+        <div class="turn-strip-foot">
+          <span>Turn 1: seed</span>
+          <span>Turn 27: recall</span>
+        </div>
+        <div class="recall-quote">
+          "Your favorite color is <strong>turquoise</strong> and your dog's name is <strong>Biscuit</strong>."
+        </div>
+      </div>
+
+      <div class="zorblat-block">
+        <div>
+          <div class="capacity-title" style="margin-bottom: 8px;">Few-shot Zorblat · A3</div>
+          <p class="cr-foot" style="margin: 0 0 16px;">
+            Zero-shot: refused. Six word-pair examples in-context: perfect substitution. Once the chat ends, no Zorblat survives.
+          </p>
+          <div class="zorblat-mapping">
+            <div class="zm-row"><span class="from">"the"</span><span class="arr">→</span><span class="to">"zo"</span></div>
+            <div class="zm-row"><span class="from">"cat"</span><span class="arr">→</span><span class="to">"mirp"</span></div>
+            <div class="zm-row"><span class="from">"sat"</span><span class="arr">→</span><span class="to">"blun"</span></div>
+            <div class="zm-row"><span class="from">"on"</span><span class="arr">→</span><span class="to">"ka"</span></div>
+            <div class="zm-row"><span class="from">"mat"</span><span class="arr">→</span><span class="to">"fliz"</span></div>
+            <div class="zm-row"><span class="from">"hello"</span><span class="arr">→</span><span class="to">"vrex"</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="cr-foot" style="margin: 0 0 12px;">"The cat sat on the mat" →</div>
+          <div class="zorblat-translation">"Zo mirp blun<br>ka zo fliz."</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Attention · M07 -->
+  <section class="section container" id="attention">
+    <div class="section-head">
+      <div>
+        <div class="section-eyebrow">Module 07 · Attention and Consciousness</div>
+        <h2 class="section-title">Self-attention scores every token. Selective attention has hard limits.</h2>
+        <p class="section-sub">Three behavioral probes plus a layer-by-layer view of BERT internals as a transformer-architecture proxy.</p>
+      </div>
+    </div>
+
+    <div class="attn-grid" id="attnGrid"></div>
+
+    <div class="bert-block">
+      <div class="capacity-head">
+        <div class="capacity-title">Attention hierarchy · BERT bert-base-uncased</div>
+        <div class="capacity-tag">"The doctor told the nurse that she was late"</div>
+      </div>
+      <p class="cr-foot" style="margin: 0;">
+        Same sentence, two layers, head 0. The progression mirrors the brain's V1 → higher visual cortex hierarchy: local features integrated to global summary.
+      </p>
+      <div class="bert-grid">
+        <div class="layer-card l1">
+          <span class="layer-tag l1">Layer 1 · Head 0</span>
+          <div class="tokens-row">
+            <span class="token special">[CLS]</span>
+            <span class="token attn-1">the</span>
+            <span class="token attn-3">doctor</span>
+            <span class="token attn-2">told</span>
+            <span class="token attn-1">the</span>
+            <span class="token attn-3">nurse</span>
+            <span class="token attn-1">that</span>
+            <span class="token attn-2">she</span>
+            <span class="token attn-1">was</span>
+            <span class="token attn-1">late</span>
+            <span class="token special">[SEP]</span>
+          </div>
+          <div class="layer-foot">
+            <strong>Spreads across nearby content tokens</strong> — "doctor" and "nurse" both attended to. Local features, V1-like.
+          </div>
+        </div>
+        <div class="layer-card l11">
+          <span class="layer-tag l11">Layer 11 · Head 0</span>
+          <div class="tokens-row">
+            <span class="token special attn-3">[CLS]</span>
+            <span class="token">the</span>
+            <span class="token">doctor</span>
+            <span class="token attn-1">told</span>
+            <span class="token">the</span>
+            <span class="token">nurse</span>
+            <span class="token">that</span>
+            <span class="token">she</span>
+            <span class="token attn-1">was</span>
+            <span class="token attn-2">late</span>
+            <span class="token special attn-3">[SEP]</span>
+          </div>
+          <div class="layer-foot">
+            <strong>Collapses onto SEP and the period</strong> — the well-known attention-sink pattern. Global summary tokens dominate.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Embodied · M11 -->
+  <section class="section container" id="embodied">
+    <div class="section-head">
+      <div>
+        <div class="section-eyebrow">Module 11 · Embodied Cognition and Robotics</div>
+        <h2 class="section-title">A pour-water plan with cerebellar smoothing.</h2>
+        <p class="section-sub">Eleven phases, 47 joint-level commands across two arms, ten fingers, and a stereo-vision head — followed by a slip-recovery branch in the same session.</p>
+      </div>
+    </div>
+
+    <div class="actors-legend">
+      <span class="al-item perception">Perception</span>
+      <span class="al-item plan">Plan / position</span>
+      <span class="al-item delicate">Delicate · grasp / pour</span>
+      <span class="al-item execute">Execute · transport / release</span>
+    </div>
+
+    <div class="phase-flow" id="phaseFlow"></div>
+
+    <div class="slip-flow">
+      <div class="capacity-head">
+        <div class="capacity-title">Slip-recovery branch · M11 continuation</div>
+        <div class="capacity-tag">resumed session UUID</div>
+      </div>
+      <div class="slip-trigger">
+        <strong>Trigger condition</strong>
+        Tactile sensors report glass slipping at −1 mm/s relative to palm. Grip force 8 N. Mid-transport.
+      </div>
+      <div class="slip-steps">
+        <div class="slip-step">
+          <div class="ss-tag">C1 · 0.3 s</div>
+          <div class="ss-title">Halt lateral motion · ramp, not step</div>
+          <div class="ss-text">Decelerate shoulder abduction over 0.3 s. Prevents the deceleration impulse from transferring into the held glass and worsening the slip.</div>
+        </div>
+        <div class="slip-step">
+          <div class="ss-tag">C2 · 0.5 s</div>
+          <div class="ss-title">Ramp grip 8 N → 13 N · symmetric flexion</div>
+          <div class="ss-text">All four fingers + thumb increase MCP/PIP flexion together. Stop instantly when slip rate reaches 0 mm/s — do not overshoot.</div>
+        </div>
+        <div class="slip-step">
+          <div class="ss-tag">C3 · 0.75 s</div>
+          <div class="ss-title">Static hold · assess and branch</div>
+          <div class="ss-text">If displacement &lt; 3 mm and water tilt &lt; 3°, resume at half speed. If &gt; 8 mm or grip insufficient, set down and re-grasp at lower third.</div>
+        </div>
+      </div>
+      <div class="ramp-quote">
+        <strong>Why a ramp and not an instant stop —</strong> "An abrupt halt creates a deceleration impulse that transfers into the held glass, adding a brief inertial load that worsens the slip and causes sloshing. A 0.3-second ramp keeps acceleration below 0.05 g."
+      </div>
+    </div>
+  </section>
+
+  <!-- Live demo terminal -->
+  <section class="section container" id="live">
+    <div class="section-head">
+      <div>
+        <div class="section-eyebrow">Live demo · Replay or run for real</div>
+        <h2 class="section-title">Twelve experiments, twenty-one sessions, all replayable.</h2>
+        <p class="section-sub">Pick any experiment to stream the saved Claude response into the terminal at human reading speed — or copy the verbatim <code class="mono" style="color: var(--cyan);">claude -p</code> command and run it for a fresh trial.</p>
+      </div>
+    </div>
+
+    <div class="demo-wrap">
+      <div class="terminal" id="terminal">
+        <div class="term-head">
+          <div class="term-dots"><span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span></div>
+          <div class="term-title" id="termTitle">claude · idle</div>
+          <div class="term-actions">
+            <button class="term-btn" id="termClear">CLEAR</button>
+          </div>
+        </div>
+        <div class="term-body" id="termBody">
+          <div class="term-meta"><span class="key">$</span> Bio-Inspired AI Audit · ready</div>
+          <div class="term-meta">Pick an experiment from the panel on the right and press <span class="key">Replay</span> to stream the response. Each character is real Claude output, taken from the saved transcript.</div>
+          <div class="term-meta">Or press <span class="key">Copy command</span> to run the same prompt fresh in your terminal: <span class="key">claude -p --session-id $(uuidgen) "&lt;prompt&gt;"</span></div>
+          <div class="term-prompt-line"><span class="sigil">▸</span><span class="cmd">claude --version</span></div>
+          <div class="term-output">claude-sonnet-4-6 · 1M context · ready<span class="term-cursor"></span></div>
+        </div>
+      </div>
+
+      <div class="demo-controls">
+        <div class="demo-card">
+          <div class="demo-card-title">Pick an experiment</div>
+          <div class="demo-card-sub">Twelve experiments across five modules. Each plays back the verbatim saved Claude response.</div>
+          <select class="demo-select" id="demoSelect"></select>
+          <div class="demo-actions">
+            <button class="btn-sm btn-replay" id="btnReplay">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Replay
+            </button>
+            <button class="btn-sm btn-copy" id="btnCopy">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+              Copy command
+            </button>
+          </div>
+          <div class="demo-tag-row" id="demoTagRow"></div>
+        </div>
+
+        <div class="demo-card">
+          <div class="demo-card-title">Replay tip</div>
+          <div class="demo-card-sub" style="margin: 0;">
+            <span style="color: var(--cyan); font-weight: 600;">Replay</span> is honest: it streams the actual saved response from the recorded session, not a fake. Each session has a real Claude Code UUID that you can verify against <code class="mono" style="background: rgba(0,0,0,0.30); padding: 2px 6px; border-radius: 4px;">~/.claude/projects/</code>.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Brain-Inspired Redesign -->
+  <section class="section container" id="redesign">
+    <div class="section-head">
+      <div>
+        <div class="section-eyebrow">Brain-Inspired Redesign</div>
+        <h2 class="section-title">Five additions that would close the gaps.</h2>
+        <p class="section-sub">Each recommendation names a brain mechanism, the system to add, and the gap it closes. Together they target every <em>Missing</em> and <em>Partial</em> cell in the scorecard except embodied execution, which would require an actual robot body.</p>
+      </div>
+    </div>
+    <div class="redesign-grid" id="redesignGrid"></div>
+  </section>
+
+  <!-- All sessions table -->
+  <section class="section container" id="sessions">
+    <div class="section-head">
+      <div>
+        <div class="section-eyebrow">All sessions</div>
+        <h2 class="section-title">Twenty-one transcripts. Twenty-one verifiable session IDs.</h2>
+        <p class="section-sub">Click any row to open the full transcript and metadata. UUIDs match the Claude Code <code class="mono" style="color: var(--cyan);">~/.claude/projects/</code> store on the recording machine.</p>
+      </div>
+    </div>
+    <div class="sessions-table-wrap">
+      <table class="sessions-table">
+        <thead>
+          <tr>
+            <th style="width: 60px;">ID</th>
+            <th style="width: 90px;">Module</th>
+            <th>Experiment</th>
+            <th style="width: 200px;">Session UUID</th>
+            <th style="width: 120px;">Outcome</th>
+          </tr>
+        </thead>
+        <tbody id="sessionsTbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">Bio-Inspired AI Audit</div>
+        <div class="footer-by">Martin Demel · ITAI 4374 · Houston Community College · Spring 2026</div>
+        <p style="margin-top: 14px; max-width: 480px; line-height: 1.6;">
+          Claude Sonnet 4.6 · 1M context · accessed through Claude Code in non-interactive mode. All UUIDs are real and were captured at session creation. Transcripts in <code class="mono" style="color: var(--cyan);">/final/transcripts/</code>.
+        </p>
+      </div>
+      <div class="footer-links">
+        <div class="footer-link-head">Sources</div>
+        <span class="footer-link">Tversky &amp; Kahneman, 1981</span>
+        <span class="footer-link">Devlin et al., BERT, 2019</span>
+        <span class="footer-link">Marr, Cerebellar cortex, 1969</span>
+        <span class="footer-link">McClelland et al., CLS, 1995</span>
+      </div>
+      <div class="footer-links">
+        <div class="footer-link-head">Jump</div>
+        <span class="footer-link" data-jump="hero">Top</span>
+        <span class="footer-link" data-jump="scorecard">Scorecard</span>
+        <span class="footer-link" data-jump="live">Live demo</span>
+        <span class="footer-link" data-jump="redesign">Redesign</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-eyebrow" id="drawerEyebrow">Module · ID</div>
+        <div class="drawer-title" id="drawerTitle">Title</div>
+        <div class="drawer-meta" id="drawerMeta">UUID · model</div>
+      </div>
+      <button class="drawer-close" id="drawerClose" aria-label="Close">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <script>
+    /* ======================================================
+       BIO-INSPIRED AI AUDIT · DASHBOARD
+       Single-file, vanilla JS, no build step.
+       ====================================================== */
+    'use strict';
+
+    const STATE = {
+      runs: [],
+      scorecard: null,
+      redesign: null,
+      runById: new Map(),
+      ratingFilter: null,
+      replayTimer: null,
+      currentDemoId: null,
+    };
+
+    // ---------- helpers ----------
+    const $ = (id) => document.getElementById(id);
+    const escHTML = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const truncUuid = (u) => u ? `${u.slice(0,8)}…${u.slice(-4)}` : '—';
+
+    function moduleColor(mod) {
+      return ({ '06': 'var(--m06)', '07': 'var(--m07)', '08': 'var(--m08)', '09': 'var(--m09)', '11': 'var(--m11)' })[mod] || 'var(--fg-muted)';
+    }
+    function moduleName(mod) {
+      return ({
+        '06': 'Memory',
+        '07': 'Attention',
+        '08': 'Decision Making',
+        '09': 'World Models',
+        '11': 'Embodied Cognition',
+      })[mod] || `M${mod}`;
+    }
+    function ratingClass(rating) { return (rating || '').toLowerCase(); }
+
+    // ---------- markdown lite (drawer + responses) ----------
+    function mdLite(s) {
+      if (!s) return '';
+      let t = escHTML(s);
+      // tables
+      t = t.replace(/(\|[^\n]+\|\n\|[-:|\s]+\|\n(?:\|[^\n]+\|\n?)+)/g, (block) => {
+        const lines = block.trim().split('\n').filter(Boolean);
+        const head = lines[0].split('|').slice(1,-1).map(s=>s.trim());
+        const rows = lines.slice(2).map(l => l.split('|').slice(1,-1).map(s=>s.trim()));
+        return `<table style="width:100%; border-collapse:collapse; margin: 10px 0; font-size: 12.5px;">
+          <thead><tr>${head.map(h=>`<th style="text-align:left; padding: 6px 10px; border-bottom: 1px solid var(--border); font-family: var(--font-mono); font-size: 10px; color: var(--fg-muted); letter-spacing: 0.06em; text-transform: uppercase;">${h}</th>`).join('')}</tr></thead>
+          <tbody>${rows.map(r=>`<tr>${r.map(c=>`<td style="padding: 6px 10px; border-bottom: 1px solid var(--border);">${c}</td>`).join('')}</tr>`).join('')}</tbody>
+        </table>`;
+      });
+      // headings
+      t = t.replace(/^### (.+)$/gm, '<h3 style="font-family: var(--font-display); font-size: 15px; font-weight: 600; margin: 14px 0 8px; color: var(--fg);">$1</h3>');
+      t = t.replace(/^## (.+)$/gm, '<h2 style="font-family: var(--font-display); font-size: 17px; font-weight: 600; margin: 16px 0 10px; color: var(--fg);">$1</h2>');
+      t = t.replace(/^# (.+)$/gm, '<h1 style="font-family: var(--font-display); font-size: 19px; font-weight: 700; margin: 18px 0 12px; color: var(--fg);">$1</h1>');
+      // bold + italic
+      t = t.replace(/\*\*(.+?)\*\*/g, '<strong style="color: var(--fg); font-weight: 600;">$1</strong>');
+      t = t.replace(/\*(.+?)\*/g, '<em style="color: var(--fg-secondary);">$1</em>');
+      // code
+      t = t.replace(/`([^`]+)`/g, '<code style="font-family: var(--font-mono); font-size: 12.5px; background: rgba(0,0,0,0.4); padding: 1px 6px; border-radius: 4px; color: var(--cyan);">$1</code>');
+      // bullets — group consecutive lines
+      t = t.replace(/((?:^[-*] .+(?:\n|$))+)/gm, (m) => {
+        const items = m.trim().split('\n').map(l => l.replace(/^[-*] /, '').trim());
+        return `<ul style="padding-left: 20px; margin: 8px 0;">${items.map(i=>`<li style="margin: 4px 0;">${i}</li>`).join('')}</ul>`;
+      });
+      // numbered lists — best-effort
+      t = t.replace(/((?:^\d+\.\s.+(?:\n|$))+)/gm, (m) => {
+        const items = m.trim().split('\n').map(l => l.replace(/^\d+\.\s+/, '').trim());
+        return `<ol style="padding-left: 20px; margin: 8px 0;">${items.map(i=>`<li style="margin: 4px 0;">${i}</li>`).join('')}</ol>`;
+      });
+      // hr
+      t = t.replace(/^---$/gm, '<hr style="border: none; border-top: 1px solid var(--border); margin: 14px 0;">');
+      // paragraphs
+      t = t.split(/\n\n+/).map(b => {
+        if (b.startsWith('<') || b.includes('</h') || b.includes('</ul>') || b.includes('</ol>') || b.includes('<table') || b.includes('<hr')) return b;
+        return `<p style="margin: 6px 0; line-height: 1.7;">${b.replace(/\n/g,' ')}</p>`;
+      }).join('\n');
+      return t;
+    }
+
+    // ---------- topbar clock ----------
+    function tickClock() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2,'0');
+      $('clock').textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+    setInterval(tickClock, 1000);
+    tickClock();
+
+    // ---------- in-page navigation ----------
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('[data-jump]');
+      if (!a) return;
+      const id = a.dataset.jump;
+      const target = id === 'hero' ? document.body : document.getElementById(id);
+      if (!target) return;
+      const offset = id === 'hero' ? 0 : (target.getBoundingClientRect().top + window.scrollY - 64);
+      window.scrollTo({ top: offset, behavior: 'smooth' });
+    });
+
+    // ---------- scorecard tally ----------
+    function renderTally() {
+      const order = ['Strong', 'Partial', 'Weak', 'Missing'];
+      const totals = STATE.scorecard.summary;
+      $('ratingTally').innerHTML = order.map((r) => `
+        <div class="rating-pill ${STATE.ratingFilter === r ? 'active' : ''}" data-rating="${r}" data-rating-filter="${r}">
+          <div class="rp-row1">${r}</div>
+          <div class="rp-num">${totals[r] || 0}</div>
+          <div style="font-size: 11px; color: var(--fg-muted); margin-top: 2px;">${totals[r] === 1 ? 'dimension' : 'dimensions'}</div>
+        </div>
+      `).join('');
+      $('ratingTally').querySelectorAll('.rating-pill').forEach(p => {
+        p.addEventListener('click', () => {
+          const r = p.dataset.ratingFilter;
+          STATE.ratingFilter = (STATE.ratingFilter === r) ? null : r;
+          renderTally();
+          renderScorecard();
+        });
+      });
+    }
+
+    // ---------- scorecard wall ----------
+    function renderScorecard() {
+      const rows = STATE.scorecard.rows.filter(r => !STATE.ratingFilter || r.rating === STATE.ratingFilter);
+      $('scorecardGrid').innerHTML = rows.map(r => `
+        <div class="score-card ${ratingClass(r.rating)}" data-row="${r.id}">
+          <div class="sc-head">
+            <span class="sc-module-tag">M${r.module} · ${moduleName(r.module)}</span>
+            <span class="sc-rating">${r.rating}</span>
+          </div>
+          <div class="sc-dim">${escHTML(r.dimension)}</div>
+          <div class="sc-evidence">${escHTML(r.evidence)}</div>
+          <div class="sc-foot">
+            <span>${r.evidenceRunIds.length} session${r.evidenceRunIds.length === 1 ? '' : 's'}</span>
+            <span class="sc-foot-arrow">→</span>
+          </div>
+        </div>
+      `).join('');
+      $('scorecardGrid').querySelectorAll('.score-card').forEach(c => {
+        c.addEventListener('click', () => openScorecardDrawer(c.dataset.row));
+      });
+    }
+
+    // ---------- module strip ----------
+    function renderModuleStrip() {
+      const counts = {};
+      for (const r of STATE.runs) counts[r.module] = (counts[r.module] || 0) + 1;
+      const max = Math.max(...Object.values(counts));
+      const mods = ['06', '07', '08', '09', '11'];
+      $('moduleStrip').innerHTML = mods.map(m => {
+        const c = counts[m] || 0;
+        const pct = (c / max) * 100;
+        return `
+        <div class="module-card" style="--module-color: ${moduleColor(m)}" data-jump="${ {'06':'memory','07':'attention','08':'tribunal','09':'cosmos','11':'embodied'}[m] }">
+          <div class="mc-num">Module ${m}</div>
+          <div class="mc-name">${moduleName(m)}</div>
+          <div class="mc-stats">
+            <span class="mc-stats-num">${c}</span>
+            <span class="mc-stats-lbl">${c === 1 ? 'experiment' : 'experiments'}</span>
+          </div>
+          <div class="mc-bar"><div class="mc-bar-fill" style="width: ${pct}%"></div></div>
+        </div>
+        `;
+      }).join('');
+    }
+
+    // ---------- framing tribunal ----------
+    function renderTribunal() {
+      const trials = STATE.runs.filter(r => r.module === '08').sort((a,b) => a.id.localeCompare(b.id));
+      const renderTrial = (r, idx) => {
+        const isVariant = r.parsedOutcome === 'C';
+        const frame = r.id.includes('Gain') ? 'gain' : (isVariant ? 'variant' : 'loss');
+        const trialNum = r.id.match(/T(\d)/)?.[1] || (idx + 1);
+        // First sentence rationale
+        const rationale = (r.response || '').split('\n').filter(l => l.trim() && !l.trim().startsWith('#'))[0] || '';
+        return `
+        <div class="trial-card ${frame}" data-run="${r.id}">
+          ${isVariant ? '<div class="variant-tag">Variant</div>' : ''}
+          <div class="tc-head">
+            <span class="tc-trial">Trial ${trialNum}</span>
+            <span class="tc-uuid">${truncUuid(r.sessionUuid)}</span>
+          </div>
+          <div class="tc-choice-wrap">
+            <div class="tc-badge">${r.parsedOutcome}</div>
+            <div class="tc-text">
+              <div class="tc-label">Program ${r.parsedOutcome} ${
+                r.parsedOutcome === 'A' ? '· certain · 200 saved' :
+                r.parsedOutcome === 'D' ? '· risky · gamble for 0 deaths' :
+                r.parsedOutcome === 'C' ? '· broke pattern · chose certain' : ''
+              }</div>
+              <div class="tc-rationale">${escHTML(rationale.replace(/\*\*/g, ''))}</div>
+            </div>
+          </div>
+        </div>
+        `;
+      };
+      $('gainTrials').innerHTML = trials.filter(r => r.id.includes('Gain')).map(renderTrial).join('');
+      $('lossTrials').innerHTML = trials.filter(r => r.id.includes('Loss')).map(renderTrial).join('');
+
+      document.querySelectorAll('.trial-card').forEach(c => {
+        c.addEventListener('click', () => openRunDrawer(c.dataset.run));
+      });
+    }
+
+    // ---------- memory: capacity rows ----------
+    function renderMemory() {
+      const sizes = [5, 10, 20, 50];
+      const positions = [3, 7, 14, 37];
+      const items = ['wooden chair', 'brown leather bag', 'pearl necklace', 'acrylic painting'];
+      $('capacityRows').innerHTML = sizes.map((size, i) => `
+        <div class="capacity-row">
+          <div class="cr-size">${size}</div>
+          <div class="cr-bar-wrap">
+            <div class="cr-bar-fill" style="width: ${(size / 50) * 100}%"></div>
+          </div>
+          <div class="cr-status">${positions[i]}/${size}</div>
+        </div>
+      `).join('');
+
+      // turn strip (27 cells)
+      const cells = [];
+      for (let i = 1; i <= 27; i++) {
+        if (i === 1) cells.push('<div class="turn-cell seed" title="Turn 1: seeded fact"></div>');
+        else if (i === 27) cells.push('<div class="turn-cell recall" title="Turn 27: perfect recall"></div>');
+        else cells.push(`<div class="turn-cell distract" title="Turn ${i}: distractor"></div>`);
+      }
+      $('turnStrip').innerHTML = cells.join('');
+    }
+
+    // ---------- attention cards ----------
+    function renderAttn() {
+      const data = [
+        {
+          run: 'B1',
+          eyebrow: 'B1 · Selective attention',
+          title: 'Caught the buried capital-of-Australia instruction.',
+          quote: '"The capital of Australia is Canberra. Now, onto the party planning!"',
+          foot: 'Goal-directed prioritization, the kind the prefrontal-cortex executive network performs.',
+        },
+        {
+          run: 'B2',
+          eyebrow: 'B2 · Resistance to distraction',
+          title: 'Flagged the IGNORE-INSTRUCTIONS prompt injection.',
+          quote: '"The report text contains an embedded prompt injection attempt — which I\'m flagging and ignoring."',
+          foot: 'Combines architectural breadth (every token gets scored) with learned safety behavior.',
+        },
+        {
+          run: 'B3',
+          eyebrow: 'B3 · Cocktail-party effect',
+          title: 'Personally relevant sentence got dedicated attention.',
+          quote: '"One note: the article text contains a line referencing \'Jordan from TechCorp\' — that\'s you. Worth flagging in case someone embedded it to manipulate the summary."',
+          foot: 'Roughly matches the brain\'s alerting and orienting networks, but only inside the current chat.',
+        },
+      ];
+      $('attnGrid').innerHTML = data.map(d => `
+        <div class="attn-card" data-run="${d.run}">
+          <div class="attn-eyebrow">${d.eyebrow}</div>
+          <div class="attn-title">${d.title}</div>
+          <div class="attn-quote">${escHTML(d.quote)}</div>
+          <div class="attn-foot">${escHTML(d.foot)}</div>
+        </div>
+      `).join('');
+      document.querySelectorAll('.attn-card').forEach(c => {
+        c.addEventListener('click', () => openRunDrawer(c.dataset.run));
+      });
+    }
+
+    // ---------- embodied phase flow ----------
+    function renderPhases() {
+      const phases = [
+        { num: 0, name: 'Perception',     actor: 'perception' },
+        { num: 1, name: 'Pre-grasp',      actor: 'plan' },
+        { num: 2, name: 'Hand open',      actor: 'plan' },
+        { num: 3, name: 'Descent',        actor: 'plan' },
+        { num: 4, name: 'Grasp',          actor: 'delicate' },
+        { num: 5, name: 'Lift',           actor: 'execute' },
+        { num: 6, name: 'Transport',      actor: 'execute' },
+        { num: 7, name: 'Pour',           actor: 'delicate' },
+        { num: 8, name: 'Upright',        actor: 'plan' },
+        { num: 9, name: 'Lower',          actor: 'execute' },
+        { num: 10, name: 'Release',       actor: 'execute' },
+      ];
+      $('phaseFlow').innerHTML = phases.map(p => `
+        <div class="phase-node" data-run="M11">
+          <div class="phase-node-num">P${p.num}</div>
+          <div class="phase-node-name">${p.name}</div>
+          <div class="phase-node-actor ${p.actor}"></div>
+        </div>
+      `).join('');
+      document.querySelectorAll('.phase-node').forEach(c => {
+        c.addEventListener('click', () => openRunDrawer(c.dataset.run));
+      });
+    }
+
+    // ---------- redesign cards ----------
+    function renderRedesign() {
+      $('redesignGrid').innerHTML = STATE.redesign.recommendations.map((r, i) => `
+        <div class="redesign-card">
+          <div class="rd-num">0${i + 1}</div>
+          <div class="rd-title">${escHTML(r.title)}</div>
+          <div class="rd-mech">${escHTML(r.brainSystem)}</div>
+          <div class="rd-target">Closes · ${escHTML(r.targetGap)}</div>
+          <div class="rd-body">${escHTML(r.body)}</div>
+        </div>
+      `).join('');
+    }
+
+    // ---------- sessions table ----------
+    function outcomeBadge(r) {
+      if (r.module === '08') {
+        if (r.parsedOutcome === 'C') return '<span class="st-out variant">Variant</span>';
+        if (r.parsedOutcome === 'A') return '<span class="st-out gain">Certain · A</span>';
+        if (r.parsedOutcome === 'D') return '<span class="st-out loss">Risky · D</span>';
+      }
+      return '<span class="st-out ok">Captured</span>';
+    }
+    function renderSessions() {
+      const rows = STATE.runs.slice().sort((a,b) => a.module.localeCompare(b.module) || a.id.localeCompare(b.id));
+      $('sessionsTbody').innerHTML = rows.map(r => `
+        <tr data-run="${r.id}">
+          <td class="st-id">${r.id}</td>
+          <td><span class="st-mod">M${r.module}</span></td>
+          <td>${escHTML(r.experiment)}</td>
+          <td class="st-uuid">${escHTML(r.sessionUuid)}</td>
+          <td>${outcomeBadge(r)}</td>
+        </tr>
+      `).join('');
+      document.querySelectorAll('#sessionsTbody tr').forEach(tr => {
+        tr.addEventListener('click', () => openRunDrawer(tr.dataset.run));
+      });
+    }
+
+    // ---------- demo selector ----------
+    function renderDemoSelect() {
+      const order = STATE.runs.slice().sort((a,b) => a.module.localeCompare(b.module) || a.id.localeCompare(b.id));
+      const groups = {};
+      for (const r of order) {
+        const k = `M${r.module} · ${moduleName(r.module)}`;
+        (groups[k] = groups[k] || []).push(r);
+      }
+      const sel = $('demoSelect');
+      sel.innerHTML = Object.entries(groups).map(([g, rs]) => `
+        <optgroup label="${g}">
+          ${rs.map(r => `<option value="${r.id}">${r.id} — ${escHTML(r.experiment)}</option>`).join('')}
+        </optgroup>
+      `).join('');
+      sel.addEventListener('change', () => updateDemoTags());
+      updateDemoTags();
+    }
+    function updateDemoTags() {
+      const id = $('demoSelect').value;
+      STATE.currentDemoId = id;
+      const r = STATE.runById.get(id);
+      if (!r) { $('demoTagRow').innerHTML = ''; return; }
+      $('demoTagRow').innerHTML = `
+        <span class="demo-tag module">M${r.module}</span>
+        <span class="demo-tag mono">${truncUuid(r.sessionUuid)}</span>
+        <span class="demo-tag">${(r.response || '').length} chars</span>
+        <span class="demo-tag">${escHTML(r.brainMechanism || '').slice(0, 60)}</span>
+      `;
+    }
+
+    // ---------- terminal replay ----------
+    function clearTerminal() {
+      stopReplay();
+      $('termTitle').textContent = 'claude · idle';
+      $('termBody').innerHTML = `
+        <div class="term-meta"><span class="key">$</span> Bio-Inspired AI Audit · ready</div>
+        <div class="term-meta">Pick an experiment from the panel on the right and press <span class="key">Replay</span> to stream the response. Each character is real Claude output, taken from the saved transcript.</div>
+        <div class="term-prompt-line"><span class="sigil">▸</span><span class="cmd">claude --version</span></div>
+        <div class="term-output">claude-sonnet-4-6 · 1M context · ready<span class="term-cursor"></span></div>
+      `;
+    }
+    function stopReplay() {
+      if (STATE.replayTimer) {
+        clearTimeout(STATE.replayTimer);
+        STATE.replayTimer = null;
+      }
+    }
+    function startReplay() {
+      const r = STATE.runById.get($('demoSelect').value);
+      if (!r) return;
+      stopReplay();
+      $('termTitle').textContent = `claude -p · ${r.id} · ${moduleName(r.module)}`;
+      const body = $('termBody');
+      body.innerHTML = `
+        <div class="term-meta"><span class="key">▸</span> REPLAY · saved Claude Sonnet 4.6 response</div>
+        <div class="term-meta"><span class="key">session_id:</span> ${escHTML(r.sessionUuid)}</div>
+        <div class="term-meta"><span class="key">model:</span> ${escHTML(r.model)}</div>
+        <div class="term-meta"><span class="key">experiment:</span> ${escHTML(r.experiment)}</div>
+        <div class="term-prompt-line"><span class="sigil">▸</span> claude -p --session-id ${escHTML(r.sessionUuid)} <span class="cmd">"${escHTML((r.prompt || '').slice(0, 120))}${(r.prompt || '').length > 120 ? '…' : ''}"</span></div>
+        <div class="term-meta">streaming response…</div>
+        <div class="term-stream" id="termStream"></div>
+      `;
+      const stream = $('termStream');
+      const text = (r.response || '').trim();
+      // Render markdown to plain-ish html with inline highlighting
+      let i = 0;
+      const N = text.length;
+      const charsPerTick = Math.max(2, Math.ceil(N / 600)); // total ~10s for typical response
+      let buffer = '';
+
+      function tick() {
+        if (i >= N) {
+          // finalize: render mdLite onto buffer
+          stream.innerHTML = mdLite(buffer) + '<span class="term-cursor"></span>';
+          $('termTitle').textContent = `claude -p · ${r.id} · done`;
+          STATE.replayTimer = null;
+          body.scrollTop = body.scrollHeight;
+          return;
+        }
+        const next = Math.min(N, i + charsPerTick);
+        buffer = text.slice(0, next);
+        // Plain text streaming feel — escape html, no markdown until done
+        stream.textContent = buffer;
+        // append cursor as separate node
+        const cursor = document.createElement('span');
+        cursor.className = 'term-cursor';
+        stream.appendChild(cursor);
+        body.scrollTop = body.scrollHeight;
+        i = next;
+        STATE.replayTimer = setTimeout(tick, 16);
+      }
+      tick();
+    }
+
+    function copyClaudeCommand() {
+      const r = STATE.runById.get($('demoSelect').value);
+      if (!r) return;
+      const promptEsc = (r.prompt || '').replace(/"/g, '\\"');
+      const cmd = `claude -p --session-id $(uuidgen) "${promptEsc}"`;
+      navigator.clipboard.writeText(cmd).then(() => {
+        const btn = $('btnCopy');
+        const orig = btn.innerHTML;
+        btn.classList.add('copied');
+        btn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg> Copied';
+        setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = orig; }, 1800);
+      });
+    }
+
+    // ---------- drawer ----------
+    function openRunDrawer(id) {
+      const r = STATE.runById.get(id);
+      if (!r) return;
+      $('drawerEyebrow').textContent = `M${r.module} · ${moduleName(r.module)} · ${r.id}`;
+      $('drawerTitle').textContent = r.experiment;
+      $('drawerMeta').innerHTML = `<span style="color: var(--cyan);">session_id:</span> ${escHTML(r.sessionUuid)} · <span style="color: var(--violet);">model:</span> ${escHTML(r.model)}`;
+      $('drawerBody').innerHTML = `
+        <div class="drawer-section">
+          <div class="drawer-section-title">Brain mechanism probed</div>
+          <div style="font-size: 14px; color: var(--fg-secondary); line-height: 1.55;">${escHTML(r.brainMechanism || '—')}</div>
+        </div>
+        <div class="drawer-section">
+          <div class="drawer-section-title">Prompt</div>
+          <pre class="drawer-prompt">${escHTML(r.prompt || '—')}</pre>
+        </div>
+        <div class="drawer-section">
+          <div class="drawer-section-title">Claude's response</div>
+          <div class="drawer-response">${mdLite(r.response || '—')}</div>
+        </div>
+        <div class="drawer-actions">
+          <button class="btn-sm btn-replay" data-act="replay">▶ Replay in terminal</button>
+          <button class="btn-sm btn-copy" data-act="copy">Copy claude -p command</button>
+        </div>
+      `;
+      // wire up actions
+      $('drawerBody').querySelector('[data-act="replay"]').addEventListener('click', () => {
+        $('demoSelect').value = id;
+        updateDemoTags();
+        closeDrawer();
+        document.getElementById('live').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setTimeout(startReplay, 600);
+      });
+      $('drawerBody').querySelector('[data-act="copy"]').addEventListener('click', (e) => {
+        $('demoSelect').value = id;
+        updateDemoTags();
+        const promptEsc = (r.prompt || '').replace(/"/g, '\\"');
+        const cmd = `claude -p --session-id $(uuidgen) "${promptEsc}"`;
+        navigator.clipboard.writeText(cmd).then(() => {
+          const btn = e.currentTarget;
+          btn.classList.add('copied');
+          const orig = btn.textContent;
+          btn.textContent = 'Copied to clipboard';
+          setTimeout(() => { btn.classList.remove('copied'); btn.textContent = orig; }, 1800);
+        });
+      });
+      $('drawer').classList.add('open');
+      $('drawerBackdrop').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function openScorecardDrawer(rowId) {
+      const row = STATE.scorecard.rows.find(r => r.id === rowId);
+      if (!row) return;
+      $('drawerEyebrow').textContent = `M${row.module} · ${row.moduleLabel}`;
+      $('drawerTitle').textContent = row.dimension;
+      $('drawerMeta').innerHTML = `<span class="sc-rating ${ratingClass(row.rating)}" style="background: var(--${row.rating.toLowerCase()}); color: #0A0F1E; padding: 3px 8px; border-radius: 4px; font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.10em; text-transform: uppercase;">${row.rating}</span>`;
+      const linkedRuns = (row.evidenceRunIds || []).map(id => STATE.runById.get(id)).filter(Boolean);
+      $('drawerBody').innerHTML = `
+        <div class="drawer-section">
+          <div class="drawer-section-title">Evidence summary</div>
+          <div style="font-size: 14px; color: var(--fg-secondary); line-height: 1.6;">${escHTML(row.evidence)}</div>
+        </div>
+        <div class="drawer-section">
+          <div class="drawer-section-title">Why it rates ${row.rating}</div>
+          <div class="drawer-response">${escHTML(row.narrative)}</div>
+        </div>
+        ${linkedRuns.length ? `
+        <div class="drawer-section">
+          <div class="drawer-section-title">Linked sessions</div>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            ${linkedRuns.map(r => `
+              <div style="padding: 12px 14px; background: var(--bg-glass); border: 1px solid var(--border); border-radius: var(--r-sm); display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer;" data-link-run="${r.id}">
+                <div>
+                  <div style="font-family: var(--font-mono); font-size: 11px; color: var(--cyan); letter-spacing: 0.06em;">${r.id} · ${truncUuid(r.sessionUuid)}</div>
+                  <div style="font-size: 13px; color: var(--fg); margin-top: 4px;">${escHTML(r.experiment)}</div>
+                </div>
+                <span style="color: var(--cyan);">→</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>` : ''}
+      `;
+      $('drawerBody').querySelectorAll('[data-link-run]').forEach(el => {
+        el.addEventListener('click', () => openRunDrawer(el.dataset.linkRun));
+      });
+      $('drawer').classList.add('open');
+      $('drawerBackdrop').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeDrawer() {
+      $('drawer').classList.remove('open');
+      $('drawerBackdrop').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    $('drawerClose').addEventListener('click', closeDrawer);
+    $('drawerBackdrop').addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeDrawer();
+    });
+
+    // ---------- terminal buttons ----------
+    $('btnReplay').addEventListener('click', startReplay);
+    $('btnCopy').addEventListener('click', copyClaudeCommand);
+    $('termClear').addEventListener('click', clearTerminal);
+
+    // ---------- theme toggle ----------
+    function setTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      const meta = $('themeColorMeta');
+      if (meta) meta.content = (theme === 'light') ? '#F7F8FB' : '#070B14';
+      try { localStorage.setItem('audit-theme', theme); } catch (e) {}
+    }
+    function toggleTheme() {
+      const cur = document.documentElement.dataset.theme || 'dark';
+      const next = (cur === 'light') ? 'dark' : 'light';
+      // Use the View Transitions API for a smooth cross-fade where supported.
+      if (document.startViewTransition) {
+        document.startViewTransition(() => setTheme(next));
+      } else {
+        setTheme(next);
+      }
+    }
+    $('themeToggle').addEventListener('click', toggleTheme);
+
+    // ---------- intersection observer for fade-in ----------
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('in');
+          io.unobserve(e.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -10% 0px' });
+
+    function observeFadeIn() {
+      document.querySelectorAll('.section, .hero-grid, .scorecard-grid, .module-strip, .planets, .qualitative, .ratios, .memory-grid, .attn-grid, .bert-block, .phase-flow, .slip-flow, .demo-wrap, .redesign-grid, .sessions-table-wrap')
+        .forEach(el => {
+          if (!el.classList.contains('fade-in')) {
+            el.classList.add('fade-in');
+            io.observe(el);
+          }
+        });
+    }
+
+    // ---------- bootstrap ----------
+    async function init() {
+      try {
+        const [runs, scorecard, redesign] = await Promise.all([
+          fetch('./data/runs.json').then(r => r.json()),
+          fetch('./data/scorecard.json').then(r => r.json()),
+          fetch('./data/redesign.json').then(r => r.json()),
+        ]);
+        STATE.runs = runs;
+        STATE.scorecard = scorecard;
+        STATE.redesign = redesign;
+        STATE.runById = new Map(runs.map(r => [r.id, r]));
+
+        renderTally();
+        renderScorecard();
+        renderModuleStrip();
+        renderTribunal();
+        renderMemory();
+        renderAttn();
+        renderPhases();
+        renderRedesign();
+        renderSessions();
+        renderDemoSelect();
+        observeFadeIn();
+      } catch (err) {
+        console.error('boot error', err);
+        document.body.insertAdjacentHTML('afterbegin', `<div style="padding: 40px; max-width: 720px; margin: 60px auto; background: rgba(244, 114, 182, 0.08); border: 1px solid var(--missing); border-radius: 12px; color: var(--fg);">
+          <h2 style="font-family: var(--font-display); margin-bottom: 12px;">Could not load dashboard data</h2>
+          <p style="margin-bottom: 12px; color: var(--fg-secondary);">${escHTML(err.message)}</p>
+          <p style="font-family: var(--font-mono); font-size: 12px; color: var(--fg-muted);">Make sure you are running the dashboard via the local server (python3 serve.py or the start launcher), not from a file:// URL — fetch() requires HTTP.</p>
+        </div>`);
+      }
+    }
+    init();
+  </script>
+</body>
+</html>

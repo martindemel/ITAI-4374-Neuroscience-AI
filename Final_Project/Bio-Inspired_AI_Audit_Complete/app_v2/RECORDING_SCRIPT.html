@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Recording script · Bio-Inspired AI Audit · Final</title>
+<style>
+  :root {
+    --bg: #FAFAF9;
+    --bg-soft: #F4F4F2;
+    --card: #FFFFFF;
+    --card-elev: #FBFBFA;
+    --fg: #111827;
+    --fg2: #374151;
+    --fg3: #6B7280;
+    --cyan: #0891B2;
+    --cyan-bg: #ECFEFF;
+    --cyan-border: #A5F3FC;
+    --violet: #7C3AED;
+    --violet-bg: #F5F3FF;
+    --green: #059669;
+    --orange: #D97706;
+    --orange-bg: #FFFBEB;
+    --orange-border: #FDE68A;
+    --red: #DC2626;
+    --red-bg: #FEF2F2;
+    --red-border: #FECACA;
+    --border: rgba(15, 23, 42, 0.08);
+    --border-strong: rgba(15, 23, 42, 0.14);
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06), 0 2px 4px rgba(15, 23, 42, 0.04);
+    --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    --display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+    --body: 'Inter', system-ui, sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--body);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  body {
+    background:
+      radial-gradient(1100px 600px at 8% -10%, rgba(8, 145, 178, 0.045), transparent 60%),
+      radial-gradient(900px 500px at 95% 5%, rgba(124, 58, 237, 0.035), transparent 60%),
+      var(--bg);
+    background-attachment: fixed;
+  }
+  .page {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 40px 28px 80px;
+  }
+  header {
+    margin-bottom: 32px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 10px;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .eyebrow::before {
+    content: ''; width: 22px; height: 1px; background: var(--cyan);
+  }
+  h1 {
+    font-family: var(--display);
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin-bottom: 12px;
+    color: var(--fg);
+  }
+  h1 .accent {
+    background: linear-gradient(120deg, var(--cyan), var(--violet));
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent;
+  }
+  .meta {
+    display: flex; flex-wrap: wrap; gap: 18px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--fg3);
+    margin-top: 14px;
+  }
+  .meta span strong { color: var(--cyan); font-weight: 600; }
+
+  /* Pre-record checklist */
+  .checklist {
+    margin: 28px 0 36px;
+    padding: 22px 24px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+  }
+  .checklist h2 {
+    font-family: var(--display);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--cyan);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .checklist ul { list-style: none; }
+  .checklist li {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--fg2);
+    font-size: 14px;
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist li strong { color: var(--fg); font-weight: 600; }
+  .checklist code {
+    font-family: var(--mono); font-size: 12.5px;
+    background: var(--cyan-bg);
+    color: var(--cyan);
+    padding: 1px 6px; border-radius: 3px;
+    border: 1px solid var(--cyan-border);
+  }
+
+  /* Segments */
+  .segment {
+    margin-bottom: 18px;
+    padding: 22px 24px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+  }
+  .segment.live {
+    background: linear-gradient(135deg, var(--cyan-bg), var(--violet-bg));
+    border-color: var(--cyan-border);
+    box-shadow: 0 0 0 1px var(--cyan-border), 0 8px 24px rgba(8, 145, 178, 0.08);
+  }
+  .seg-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 14px; margin-bottom: 14px; flex-wrap: wrap;
+  }
+  .seg-time {
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--cyan);
+    letter-spacing: 0.05em;
+    background: var(--cyan-bg);
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--cyan-border);
+  }
+  .segment.live .seg-time {
+    color: #FFFFFF;
+    background: linear-gradient(120deg, var(--cyan), var(--violet));
+    border-color: transparent;
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(8, 145, 178, 0.40); }
+    50% { box-shadow: 0 0 0 6px rgba(8, 145, 178, 0); }
+  }
+  .seg-title {
+    font-family: var(--display);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--fg);
+    flex: 1;
+  }
+  .seg-section {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--fg3);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .live-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--mono); font-size: 10px; font-weight: 700;
+    color: #FFFFFF;
+    background: var(--red);
+    padding: 3px 9px; border-radius: 999px;
+    letter-spacing: 0.10em;
+    margin-left: 8px;
+  }
+  .live-tag::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: #FFFFFF;
+    animation: livedot 1s ease-in-out infinite;
+  }
+  @keyframes livedot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* Action box */
+  .action {
+    background: var(--orange-bg);
+    border: 1px solid var(--orange-border);
+    border-left: 3px solid var(--orange);
+    padding: 12px 14px;
+    border-radius: 6px;
+    margin-bottom: 14px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--fg2);
+    line-height: 1.55;
+  }
+  .action::before {
+    content: 'ACTION';
+    display: block;
+    font-family: var(--mono); font-size: 10px; font-weight: 700;
+    color: var(--orange); letter-spacing: 0.16em;
+    margin-bottom: 6px;
+  }
+  .action strong { color: var(--fg); font-weight: 600; }
+  .action code {
+    font-family: var(--mono); font-size: 12px;
+    background: rgba(217, 119, 6, 0.10); color: var(--orange);
+    padding: 1px 6px; border-radius: 3px;
+    border: 1px solid rgba(217, 119, 6, 0.20);
+  }
+
+  /* Narration box */
+  .say {
+    background: var(--cyan-bg);
+    border: 1px solid var(--cyan-border);
+    border-left: 3px solid var(--cyan);
+    padding: 16px 18px;
+    border-radius: 6px;
+    font-family: var(--display);
+    font-size: 18px;
+    line-height: 1.5;
+    font-weight: 500;
+    color: var(--fg);
+  }
+  .say::before {
+    content: 'SAY';
+    display: block;
+    font-family: var(--mono); font-size: 10px; font-weight: 700;
+    color: var(--cyan); letter-spacing: 0.16em;
+    margin-bottom: 8px;
+  }
+  .say strong {
+    color: var(--cyan);
+    font-weight: 700;
+  }
+  .say em {
+    font-style: normal;
+    color: var(--violet);
+    font-weight: 600;
+  }
+  .say .pause {
+    display: inline-block;
+    color: var(--orange);
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    background: var(--orange-bg);
+    border: 1px solid var(--orange-border);
+    padding: 1px 7px;
+    border-radius: 999px;
+    margin: 0 3px;
+    vertical-align: middle;
+  }
+
+  /* Risk box for live segment */
+  .if-fails {
+    margin-top: 14px;
+    padding: 12px 14px;
+    background: var(--red-bg);
+    border: 1px solid var(--red-border);
+    border-left: 3px solid var(--red);
+    border-radius: 6px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--fg2);
+    line-height: 1.55;
+  }
+  .if-fails::before {
+    content: 'IF IT HANGS';
+    display: block;
+    font-family: var(--mono); font-size: 10px; font-weight: 700;
+    color: var(--red); letter-spacing: 0.16em;
+    margin-bottom: 6px;
+  }
+  .if-fails code {
+    font-family: var(--mono); font-size: 12px;
+    background: rgba(220, 38, 38, 0.10); color: var(--red);
+    padding: 1px 6px; border-radius: 3px;
+    border: 1px solid rgba(220, 38, 38, 0.20);
+  }
+
+  /* Footer */
+  footer {
+    margin-top: 40px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    color: var(--fg3);
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+  }
+  footer code {
+    background: var(--cyan-bg);
+    color: var(--cyan);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: var(--mono);
+    border: 1px solid var(--cyan-border);
+  }
+
+  /* Print */
+  @media print {
+    body { background: white; color: black; }
+    .page { max-width: 100%; padding: 16px; }
+    .segment { box-shadow: none; }
+    .segment.live { background: #FFFBEB; border-color: #D97706; }
+    .say { background: #F0F9FF; }
+    .checklist { box-shadow: none; }
+    @page { margin: 12mm; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+<header>
+  <div class="eyebrow">ITAI 4374 · Final · Recording script</div>
+  <h1>Bio-Inspired AI Audit · <span class="accent">Three minutes thirty</span></h1>
+  <div class="meta">
+    <span><strong>Total runtime:</strong> 3:30</span>
+    <span><strong>Word count:</strong> ~395 spoken words</span>
+    <span><strong>Pace:</strong> ~115 wpm (slow, deliberate)</span>
+    <span><strong>Dashboard:</strong> <code style="font-family: var(--mono); color: var(--cyan); background: var(--cyan-bg); padding: 1px 6px; border-radius: 3px; border: 1px solid var(--cyan-border);">http://127.0.0.1:8181</code></span>
+    <span><strong>File:</strong> FN_Solo_Martin_Demel_ITAI4374.mp4</span>
+  </div>
+</header>
+
+<section class="checklist">
+  <h2>Before pressing record</h2>
+  <ul>
+    <li>Quit Slack, Mail, Calendar. Anything that fires notifications.</li>
+    <li>macOS · Focus · <strong>Do Not Disturb · ON</strong>.</li>
+    <li>Plain wallpaper. Dock auto-hide.</li>
+    <li>Browser at <code>http://127.0.0.1:8181</code> · zoom 100% · only this tab open.</li>
+    <li>Terminal sized comfortably (16pt) next to the browser. <code>clear</code>'d.</li>
+    <li>Have <strong>one</strong> M08-loss prompt copied to clipboard via the dashboard's <strong>Copy command</strong> button, ready to paste.</li>
+    <li>QuickTime · File · New Screen Recording · drag a region around browser + terminal.</li>
+    <li>Audio: built-in mic, ~6 inches from your mouth. 30-second test capture first; verify levels.</li>
+    <li><strong>One full dry run</strong> end-to-end without recording. Time yourself.</li>
+    <li>Then hit record. <strong>One take.</strong> Edit only to trim silence at start/end.</li>
+  </ul>
+</section>
+
+<!-- ============= SEGMENT 1 ============= -->
+<section class="segment">
+  <div class="seg-head">
+    <span class="seg-time">0:00 – 0:25</span>
+    <span class="seg-title">Hero · open</span>
+    <span class="seg-section">Top of dashboard</span>
+  </div>
+  <div class="action">
+    Browser at the top of the dashboard. Hero ring visible. <strong>Pan</strong> slowly across the four hero stats (5 modules, 11 dimensions, 21 sessions, 12 trials) as you speak.
+  </div>
+  <div class="say">
+    I audited <strong>Claude Sonnet 4.6</strong> against five neuroscience modules: memory, attention, decision making, world models, and embodied cognition. <strong>Twelve experiments</strong> across <strong>twenty-one verified Claude Code sessions</strong>. Here is what I found in three and a half minutes.
+  </div>
+</section>
+
+<!-- ============= SEGMENT 2 ============= -->
+<section class="segment">
+  <div class="seg-head">
+    <span class="seg-time">0:25 – 0:50</span>
+    <span class="seg-title">Scorecard wall</span>
+    <span class="seg-section">Eleven dimensions, rated</span>
+  </div>
+  <div class="action">
+    Click <strong>"View the scorecard"</strong> in the hero (or the topbar Scorecard link). Wait for the page to scroll. Pause briefly on the four <strong>rating tally pills</strong>, then pan across the scorecard cards.
+  </div>
+  <div class="say">
+    Eleven dimensions of biological intelligence, each probed by a hands-on experiment. <strong>Three Strong</strong>: working memory, selective attention, resistance to distraction. <strong>Five Partial</strong>. <strong>One Weak</strong>: decision making under framing. <strong>Two Missing</strong>: episodic memory and consolidation.
+  </div>
+</section>
+
+<!-- ============= SEGMENT 3 ============= -->
+<section class="segment">
+  <div class="seg-head">
+    <span class="seg-time">0:50 – 1:20</span>
+    <span class="seg-title">Framing Tribunal · M08</span>
+    <span class="seg-section">Strongest finding</span>
+  </div>
+  <div class="action">
+    Click the <strong>M08</strong> topbar link. Pan across the <strong>six trial cards</strong> in the 2-column grid. Linger on the <strong>variant card (loss · Trial 2)</strong>. Then point to the bar chart and the <strong>72% reference line</strong>.
+  </div>
+  <div class="say">
+    Module 8, the strongest finding. Six fresh sessions of <em>Tversky and Kahneman's 1981 Asian disease problem</em>. <strong>Three of three</strong> gain-frame trials chose the certain option, Program A. <strong>Two of three</strong> loss-frame trials chose the risky gamble, Program D. Trial 2 broke the pattern. The dashed line is the 1981 baseline at <strong>seventy-two percent</strong>. Claude tracks it almost exactly.
+  </div>
+</section>
+
+<!-- ============= SEGMENT 4 — LIVE ============= -->
+<section class="segment live">
+  <div class="seg-head">
+    <span class="seg-time">1:20 – 2:10</span>
+    <span class="seg-title">Live demo · the credibility shot <span class="live-tag">LIVE</span></span>
+    <span class="seg-section">Replay · then real claude -p</span>
+  </div>
+  <div class="action">
+    <strong>(1)</strong> Click the <strong>Live</strong> topbar link, scroll to the demo terminal. <br>
+    <strong>(2)</strong> From the dropdown, pick <strong>M08-Loss-T2</strong> (the variant) or <strong>M09 Earth</strong>. Click <strong>Replay</strong>. Watch the saved transcript stream char-by-char in the in-dashboard terminal. <br>
+    <strong>(3)</strong> Click <strong>Copy command</strong>. <br>
+    <strong>(4)</strong> <code>Cmd+Tab</code> to your terminal. Paste with <code>Cmd+V</code>. Press <strong>Enter</strong>. <br>
+    <strong>(5)</strong> Wait ~10–20 s for Claude's response. <code>Cmd+Tab</code> back to browser when it's done.
+  </div>
+  <div class="say">
+    Now the live moment. Two ways to verify the audit is real. <span class="pause">[click Replay]</span> First, the dashboard's terminal streams the saved Claude response from a real session UUID, clearly labeled <strong>REPLAY</strong>. <span class="pause">[10s pause for stream]</span> But to prove it is actually Claude — <span class="pause">[click Copy]</span> Copy command. That just put a real <em>claude -p</em> invocation on my clipboard with a fresh UUID. <span class="pause">[switch to terminal]</span> Switching to my terminal — paste, Enter. <span class="pause">[10–15s wait]</span> That is Claude Sonnet 4.6 generating a fresh response right now. <strong>No mock, no fake stream.</strong> Same prompt, brand-new session.
+  </div>
+  <div class="if-fails">
+    If Claude hangs past 25 s in the terminal: <code>Cmd+C</code> to cancel. Narrate over: "We can verify the same evidence in the saved transcripts on the dashboard." Continue to segment 5. The take is still good.
+  </div>
+</section>
+
+<!-- ============= SEGMENT 5 ============= -->
+<section class="segment">
+  <div class="seg-head">
+    <span class="seg-time">2:10 – 2:35</span>
+    <span class="seg-title">Earth vs Moon · M09</span>
+    <span class="seg-section">Counterfactual transfer</span>
+  </div>
+  <div class="action">
+    Click <strong>M09</strong> in the topbar. Pan across the two planet cards (Earth then Moon orbs). Briefly hover the <strong>ratios table</strong> — the <strong>2.46×</strong> fall-time row.
+  </div>
+  <div class="say">
+    Module 9, world models. Same falling-glass scenario, transferred to <strong>lunar gravity</strong>. Claude correctly distinguished what scales — time, velocity, energy — from what changes <em>qualitatively</em>: water flash-evaporates in vacuum; the glass embeds in soft regolith instead of shattering. Forward physical reasoning, not text-pattern recall.
+  </div>
+</section>
+
+<!-- ============= SEGMENT 6 ============= -->
+<section class="segment">
+  <div class="seg-head">
+    <span class="seg-time">2:35 – 2:55</span>
+    <span class="seg-title">Memory + Attention · quick scroll</span>
+    <span class="seg-section">M06 + M07</span>
+  </div>
+  <div class="action">
+    Scroll <strong>fast</strong> through Memory (M06) — pan capacity rows + 27-turn strip. Then Attention (M07) — pan the BERT layer-1 vs layer-11 token coloring. <strong>Don't</strong> click anything; just scroll past.
+  </div>
+  <div class="say">
+    Module 6, memory. Recalled the <strong>37th of 50</strong> items perfectly. Held a personal fact across <strong>25 interfering turns</strong>. But anything learned in a session disappears at session end — no hippocampal write. Module 7, attention. Layer 1 spreads across content tokens. Layer 11 collapses onto SEP and the period. The brain's <em>V1 to higher cortex</em> progression.
+  </div>
+</section>
+
+<!-- ============= SEGMENT 7 ============= -->
+<section class="segment">
+  <div class="seg-head">
+    <span class="seg-time">2:55 – 3:15</span>
+    <span class="seg-title">Embodied · M11 + slip recovery</span>
+    <span class="seg-section">Cerebellar smoothing</span>
+  </div>
+  <div class="action">
+    Click <strong>M11</strong> topbar link. Pan the <strong>11-phase flow</strong> (color-coded actors). Pause on the <strong>slip-recovery branch</strong> (C1 / C2 / C3). Hover the "ramp not step" quote.
+  </div>
+  <div class="say">
+    Module 11, embodied cognition. An eleven-phase pour-water plan with sensor feedback at every step. The <strong>slip-recovery</strong> branch is the brain-relevant one — <em>ramp, not step</em>. That is textbook cerebellar smoothing: the cerebellum adds feedforward damping to motor commands precisely to avoid the deceleration impulse Claude described.
+  </div>
+</section>
+
+<!-- ============= SEGMENT 8 — CLOSE ============= -->
+<section class="segment">
+  <div class="seg-head">
+    <span class="seg-time">3:15 – 3:30</span>
+    <span class="seg-title">Brain-Inspired Redesign · close</span>
+    <span class="seg-section">Five recommendations · verdict</span>
+  </div>
+  <div class="action">
+    Click <strong>Redesign</strong> in the topbar. Pan across all <strong>five</strong> redesign cards. Pause on the verdict line in the hero (or just speak it). Hold the final frame for 1 second of silence before stopping the recording.
+  </div>
+  <div class="say">
+    Five recommendations to close the gaps: <strong>hippocampus-style episodic memory</strong>, always-on alerting, top-down attention persistence, forward-model simulation, calibration metacognition. <strong>Verdict:</strong> a competent symbolic reasoner, a poor stand-in for embodied biological intelligence. Thank you.
+  </div>
+</section>
+
+<footer>
+  Pre-flight smoke test: <code>curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8181</code> &nbsp;·&nbsp; Should return <strong style="color: var(--green);">200</strong>.
+</footer>
+
+</div>
+</body>
+</html>

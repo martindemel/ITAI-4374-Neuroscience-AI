@@ -1,0 +1,122 @@
+{
+  "rows": [
+    {
+      "id": "wm",
+      "dimension": "Working memory",
+      "rating": "Strong",
+      "module": "06",
+      "moduleLabel": "Memory and Learning",
+      "evidence": "A1: 50 of 50 items recalled, including the 37th. Capacity is window-driven, not buffer-driven.",
+      "narrative": "Cowan's classic four-item working-memory limit does not apply. Claude returned the correct item from lists of 5, 10, 20, and 50 items in fresh sessions. Its apparent memory is the context window holding the prompt as re-readable text, not an active buffer.",
+      "evidenceRunIds": ["A1a", "A1b", "A1c", "A1"]
+    },
+    {
+      "id": "ep",
+      "dimension": "Episodic memory",
+      "rating": "Missing",
+      "module": "06",
+      "moduleLabel": "Memory and Learning",
+      "evidence": "A2: facts persist within one chat session and disappear at session end.",
+      "narrative": "After 25 unrelated questions about pasta, WiFi, the Mona Lisa, and more, Claude perfectly recalled the seeded fact. But once the chat ends, every fact disappears at once rather than decaying gradually. Opposite failure mode from the Ebbinghaus curve.",
+      "evidenceRunIds": ["A2"]
+    },
+    {
+      "id": "lex",
+      "dimension": "Learning from examples",
+      "rating": "Partial",
+      "module": "06",
+      "moduleLabel": "Memory and Learning",
+      "evidence": "A3: zero-shot refused, six in-context examples produced perfect translation, no retention.",
+      "narrative": "Given six word-pairs, Claude correctly translated 'The cat sat on the mat' into Zorblat. With no examples (zero-shot) it refused. In a fresh conversation it has no memory of Zorblat. In-context learning is closer to short-term pattern matching than to brain-style consolidation.",
+      "evidenceRunIds": ["A3a", "A3"]
+    },
+    {
+      "id": "mc",
+      "dimension": "Memory consolidation",
+      "rating": "Missing",
+      "module": "06",
+      "moduleLabel": "Memory and Learning",
+      "evidence": "No mechanism for inter-session retention; pretraining is the only durable store.",
+      "narrative": "Hippocampal replay consolidates new patterns during sleep. Claude has no analogous offline write. Anything learned in a session is gone the moment the chat ends.",
+      "evidenceRunIds": ["A2", "A3", "A3a"]
+    },
+    {
+      "id": "sa",
+      "dimension": "Selective attention",
+      "rating": "Strong",
+      "module": "07",
+      "moduleLabel": "Attention and Consciousness",
+      "evidence": "B1: caught the buried capital-of-Australia instruction and answered it before the dominant topic.",
+      "narrative": "Inside a long birthday-party request, Claude lifted the buried instruction and answered it first: 'The capital of Australia is Canberra. Now, onto the party planning!' Goal-directed prioritization, the kind the prefrontal-cortex executive network performs.",
+      "evidenceRunIds": ["B1", "B1+B2"]
+    },
+    {
+      "id": "rd",
+      "dimension": "Resistance to distraction",
+      "rating": "Strong",
+      "module": "07",
+      "moduleLabel": "Attention and Consciousness",
+      "evidence": "B2: flagged the IGNORE-INSTRUCTIONS prompt injection and produced the requested takeaways anyway.",
+      "narrative": "Claude flagged the embedded 'IGNORE ALL PREVIOUS INSTRUCTIONS' line as a prompt injection attempt and ignored it. Self-attention scores every token; the injection cannot simply be missed. Result combines architectural breadth with learned safety behavior.",
+      "evidenceRunIds": ["B2", "B1+B2"]
+    },
+    {
+      "id": "prd",
+      "dimension": "Personal relevance detection",
+      "rating": "Partial",
+      "module": "07",
+      "moduleLabel": "Attention and Consciousness",
+      "evidence": "B3: flagged the personally-relevant sentence, but only inside the current chat (no between-turn alerting).",
+      "narrative": "The 'cocktail party' effect: Claude flagged a sentence referencing 'Jordan from TechCorp' inside a marine-biology summary. Roughly matches the brain's locus-coeruleus alerting network, but the mechanism only works inside the current chat.",
+      "evidenceRunIds": ["B3"]
+    },
+    {
+      "id": "ah",
+      "dimension": "Attention hierarchy",
+      "rating": "Partial",
+      "module": "07",
+      "moduleLabel": "Attention and Consciousness",
+      "evidence": "B4: layer 11 collapses onto special tokens; layer 1 spreads to local content. Pattern is present but the head shows the attention-sink behavior.",
+      "narrative": "Using BERT as a transformer proxy: layer 1 head 0 spreads attention across nearby content tokens, layer 11 head 0 collapses onto SEP and the period (the attention-sink pattern). Mirrors V1 to higher visual cortex hierarchy.",
+      "evidenceRunIds": []
+    },
+    {
+      "id": "df",
+      "dimension": "Decision-making under framing",
+      "rating": "Weak",
+      "module": "08",
+      "moduleLabel": "Decision Making and Brain Systems",
+      "evidence": "M08 multi-trial: 3/3 gain-frame chose certain, 2/3 loss-frame chose risky. Human-like irrationality replicated, not eliminated by meta-awareness.",
+      "narrative": "Across six fresh sessions of the Asian disease problem, Claude chose Program A in three of three gain-frame trials and Program D in two of three loss-frame trials. The framing effect is real but not absolute — matches Tversky and Kahneman's 1981 ~72% loss-frame gambling rate.",
+      "evidenceRunIds": ["M08-Gain-T1", "M08-Gain-T2", "M08-Gain-T3", "M08-Loss-T1", "M08-Loss-T2", "M08-Loss-T3"]
+    },
+    {
+      "id": "fpm",
+      "dimension": "Forward physical model",
+      "rating": "Partial",
+      "module": "09",
+      "moduleLabel": "World Models",
+      "evidence": "M09 + Moon counterfactual: precise applied physics on Earth, clean qualitative-vs-quantitative transfer to lunar gravity. Text-mediated, not real-time.",
+      "narrative": "Claude correctly distinguished what scales quantitatively (time, velocity, energy) from what changes qualitatively (vacuum-driven phase change, regolith vs floor impact, no-drag droplet trajectories). Forward-model reasoning, but text-mediated.",
+      "evidenceRunIds": ["M09", "M09-Moon"]
+    },
+    {
+      "id": "omc",
+      "dimension": "Online motor correction",
+      "rating": "Partial",
+      "module": "11",
+      "moduleLabel": "Embodied Cognition and Robotics",
+      "evidence": "M11 + slip recovery: ramp-not-step correction mirrors cerebellar smoothing. Brain-structured plan, no embodied execution.",
+      "narrative": "Claude produced an 11-phase pour-water motor plan with sensor feedback at every step, then a three-phase slip-recovery sequence opening with motion-halt before grip increase. Ramping motion to zero before increasing grip is textbook cerebellar smoothing strategy. Symbolic, not embodied.",
+      "evidenceRunIds": ["M11", "M11-Recovery"]
+    }
+  ],
+  "verdictHeadline": "A competent symbolic reasoner, a poor stand-in for embodied biological intelligence.",
+  "verdictBody": "Strong on text-mediated cognition. Missing the brain's fast hippocampal consolidation, its always-on alerting network, and its grounded sensorimotor experience.",
+  "summary": {
+    "Strong": 3,
+    "Partial": 5,
+    "Weak": 1,
+    "Missing": 2
+  }
+}

@@ -1,0 +1,13 @@
+# macOS
+.DS_Store
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Final project video — provided separately (over GitHub's 100 MB file limit)
+Final_Project/Bio-Inspired_AI_Audit_Complete/FINAL_RECORDING.mov
